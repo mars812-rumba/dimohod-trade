@@ -794,7 +794,7 @@ async def create_lead(
     personal_data_consent: bool = Form(...),
     consent_version: str = Form(..., max_length=20),
     website: str = Form("", max_length=200),
-    intent: Literal["manager_review", "estimate_access", "ready_kit_order", "ready_kit_consultation"] = Form("manager_review"),
+    intent: Literal["manager_review", "estimate_access", "ready_kit_order", "ready_kit_consultation", "quick_estimate_review"] = Form("manager_review"),
     attachment: UploadFile | None = File(None),  # noqa: B008 - FastAPI dependency declaration.
 ) -> dict[str, str]:
     response.headers["Cache-Control"] = "no-store"
@@ -808,7 +808,7 @@ async def create_lead(
         raise HTTPException(status_code=422, detail="Необходимо согласие на обработку персональных данных")
     if consent_version != CURRENT_CONSENT_VERSION:
         raise HTTPException(status_code=422, detail="Обновите страницу и подтвердите актуальную версию согласия")
-    contact_only = intent in {"estimate_access", "ready_kit_order", "ready_kit_consultation"}
+    contact_only = intent in {"estimate_access", "ready_kit_order", "ready_kit_consultation", "quick_estimate_review"}
     if not contact_only and len(name.strip()) < 2:
         raise HTTPException(status_code=422, detail="Укажите имя")
 
@@ -824,7 +824,7 @@ async def create_lead(
 
     lead_id = uuid.uuid4().hex
     manager_token = secrets.token_urlsafe(32) if estimate else None
-    callback_token = secrets.token_urlsafe(32) if intent == "estimate_access" else None
+    callback_token = secrets.token_urlsafe(32) if intent in {"estimate_access", "quick_estimate_review"} else None
     manager_url = (
         f"{settings.lead_manager_base_url.rstrip('/')}/{lead_id}"
         f"#token={quote(manager_token)}"
@@ -870,6 +870,8 @@ async def create_lead(
         "consent_version": consent_version,
         "consented_at": datetime.now(UTC).isoformat(),
     }
+    if intent == "quick_estimate_review":
+        record["callback_requested_at"] = datetime.now(UTC).isoformat()
     record_path = lead_dir / "lead.json"
     record_path.write_text(json.dumps(record, ensure_ascii=False, indent=2), encoding="utf-8")
     if estimate:
@@ -886,6 +888,8 @@ async def create_lead(
             },
             "estimate": estimate.model_dump(mode="json"),
         }
+        if intent == "quick_estimate_review":
+            estimate_record.update(status="callback_requested", callback_requested_at=record["callback_requested_at"])
         for line in estimate_record["estimate"]["lines"]:
             line["id"] = uuid.uuid4().hex
         customer_id = upsert_customer(

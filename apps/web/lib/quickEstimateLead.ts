@@ -1,10 +1,12 @@
 import type { ChimneyEstimateCustomer } from "./chimneyEstimate";
+import type { QuickPriceLock } from "./quickEstimateOffer";
 
 export type QuickEstimateLead = {
   id: string;
   callbackToken: string;
   customer: ChimneyEstimateCustomer;
   callbackRequested: boolean;
+  priceLock?: QuickPriceLock;
 };
 
 export const CONTACT_METHOD_OPTIONS = [

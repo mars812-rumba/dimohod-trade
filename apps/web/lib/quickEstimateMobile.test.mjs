@@ -14,9 +14,9 @@ test("mobile equipment status uses the same state and choices as desktop buttons
 });
 
 test("mobile wizard grows beyond a viewport instead of clipping controls or the result", () => {
-  assert.match(component, /step !== 4 \|\| !lead \? ` \$\{styles\.mobileStep\}/);
+  assert.match(component, /step !== 4 \? ` \$\{styles\.mobileStep\}/);
   assert.match(css, /\.mobileStep \{[^}]*min-height: calc\(100dvh - var\(--quick-header-height, 72px\) - 16px\)/);
-  assert.doesNotMatch(css, /[;{]\s*max-height:|overflow-y: hidden|position: fixed|position: sticky/);
+  assert.doesNotMatch(css.slice(0, css.indexOf(".offerPanel")), /[;{]\s*max-height:|overflow-y: hidden|position: fixed|position: sticky/);
   assert.match(css, /padding: 14px 12px max\(12px, env\(safe-area-inset-bottom\)\)/);
   assert.match(css, /\.field select \{ min-height: 44px; font-size: 16px; \}/);
 });

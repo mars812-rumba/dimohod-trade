@@ -9,7 +9,9 @@ import { PersonalDataConsent } from "./PersonalDataConsent";
 import { PhoneContactFields } from "./PhoneContactFields";
 import styles from "./HomeQuickEstimate.module.css";
 
-export function QuickEstimateContactForm({ estimate, source, apiBaseUrl, disabled, onSubmitted }: {
+export function QuickEstimateContactForm({ estimate, source, apiBaseUrl, disabled, onSubmitted, offerId, requestReview = false }: {
+  offerId?: string;
+  requestReview?: boolean;
   estimate: ChimneyEstimate;
   source: string;
   apiBaseUrl: string;
@@ -44,14 +46,16 @@ export function QuickEstimateContactForm({ estimate, source, apiBaseUrl, disable
       data.set("contact", contact.value);
       data.set("contact_method", contact.method);
       data.set("source", source);
-      data.set("intent", "estimate_access");
+      data.set("intent", requestReview ? "quick_estimate_review" : "estimate_access");
       data.set("estimate_json", JSON.stringify(chimneyEstimateLeadPayload(estimate, window.location.href)));
-      const response = await fetch(`${apiBaseUrl}/api/v1/leads`, { method: "POST", body: data });
+      const url = offerId ? `${apiBaseUrl}/api/v1/quick-estimate-offers/${offerId}/reserve` : `${apiBaseUrl}/api/v1/leads`;
+      const response = await fetch(url, { method: "POST", body: data });
       const payload = await response.json().catch(() => null);
       const lead = {
         id: payload?.id,
         callbackToken: payload?.callback_token,
-        callbackRequested: false,
+        callbackRequested: Boolean(offerId || requestReview),
+        priceLock: payload?.price_lock,
         customer: { name: "", contactMethod: contact.method, contact: contact.value },
       };
       if (!response.ok || payload?.status !== "accepted" || !isQuickEstimateLead(lead)) {
@@ -79,8 +83,8 @@ export function QuickEstimateContactForm({ estimate, source, apiBaseUrl, disable
     <PersonalDataConsent />
     {status === "error" ? <p className={styles.formError} id={errorId} role="alert">{message}</p> : null}
     <button className={styles.gateButton} disabled={disabled || status === "sending"} type="submit">
-      {status === "sending" ? "Сохраняем контакт…" : "Получить расчёт"}<ArrowRight aria-hidden size={18} />
+      {status === "sending" ? "Сохраняем заявку…" : offerId ? "Закрепить цену со скидкой" : requestReview ? "Отправить расчёт менеджеру" : "Сохранить расчёт"}<ArrowRight aria-hidden size={18} />
     </button>
-    <small>Сразу покажем состав комплекта и предварительную стоимость. Если захотите обсудить заказ, нажмите «Связаться со мной» под сметой.</small>
+    <small>{offerId ? "Сохраним цену со скидкой на 24 часа для этого состава. Менеджер свяжется с вами для оформления заказа." : requestReview ? "Менеджер свяжется с вами, уточнит позиции без цены и поможет оформить заказ." : "Контакт и расчёт сохранятся. Для обсуждения заказа нажмите «Связаться со мной»."}</small>
   </form>;
 }

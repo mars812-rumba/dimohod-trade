@@ -127,3 +127,15 @@ def test_smtp_failure_does_not_lose_callback_intent(contact_client, monkeypatch)
     record = json.loads((root / "leads" / receipt["id"] / "lead.json").read_text())
     assert record["callback_requested_at"]
     assert record["callback_email_status"] == "failed"
+
+
+def test_review_of_unpriced_result_requests_contact_without_a_name(contact_client):
+    client, root, sent = contact_client
+    response = client.post("/api/v1/leads", data=contact_data(intent="quick_estimate_review"))
+    assert response.status_code == 201
+    result = response.json()
+    envelope = json.loads((root / "leads" / result["id"] / "estimate.json").read_text())
+    assert envelope["status"] == "callback_requested"
+    assert envelope["callback_requested_at"]
+    assert list_customers(root)[0]["estimates"][0]["status"] == "callback_requested"
+    assert len(sent) == 1

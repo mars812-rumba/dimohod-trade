@@ -124,10 +124,10 @@ test("only an accepted callback request counts as submit in both calculators", (
   assert.ok(full.indexOf("<EstimateCallbackRequest") > full.indexOf("selectedBom.map"));
 });
 
-test("result goals require successful catalog matching and visible unlocked results", () => {
+test("result goals require successful catalog matching and visible public results", () => {
   const full = read("../components/ChimneyConfigurator.tsx");
   const quick = read("../components/HomeQuickEstimate.tsx");
-  assert.match(quick, /step === 4 && matchStatus === "ready" && lead/);
+  assert.match(quick, /step === 4 && matchStatus === "ready" && estimate/);
   assert.match(full, /if \(estimateUnlocked && activeProfile && catalogMatchStatus === "ready"/);
   const contact = read("../components/QuickEstimateContactForm.tsx");
   assert.doesNotMatch(contact, /trackSolutionsCalculator\("submit"/);

@@ -8,6 +8,7 @@ from app.modules.catalog.router import router as catalog_router
 from app.modules.compatibility.router import router as compatibility_router
 from app.modules.leads.customer_router import router as customers_router
 from app.modules.leads.router import router as leads_router
+from app.modules.leads.quick_price_offers import router as quick_price_offers_router
 from app.modules.products.router import router as products_router
 from app.modules.ready_kits.router import admin_router as admin_ready_kits_router
 from app.modules.ready_kits.router import router as ready_kits_router
@@ -38,6 +39,7 @@ api_router.include_router(boms_router, prefix="/admin/boms", tags=["admin-boms"]
 api_router.include_router(catalog_router, prefix="/catalog", tags=["catalog"])
 api_router.include_router(compatibility_router, prefix="/compatibility", tags=["compatibility"])
 api_router.include_router(leads_router, prefix="/leads", tags=["leads"])
+api_router.include_router(quick_price_offers_router, prefix="/quick-estimate-offers", tags=["leads"])
 api_router.include_router(customers_router, prefix="/admin/customers", tags=["admin-customers"])
 api_router.include_router(products_router, prefix="/products", tags=["products"])
 api_router.include_router(ready_kits_router, prefix="/ready-kits", tags=["ready-kits"])

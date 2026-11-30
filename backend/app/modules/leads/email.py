@@ -1,11 +1,13 @@
 import mimetypes
 import re
 import smtplib
+from datetime import datetime
 from email.message import EmailMessage
 from email.utils import formatdate, make_msgid, parseaddr
 from html import escape
 from pathlib import Path
 from typing import Any
+from zoneinfo import ZoneInfo
 
 from app.core.config import settings
 
@@ -24,7 +26,8 @@ STEEL_GRADE_PATTERN = re.compile(r"\bAISI\s*\d+\b", re.IGNORECASE)
 def format_rub(value: object) -> str:
     if not isinstance(value, (int, float)):
         return "По запросу"
-    return f"{value:,.0f}".replace(",", "\u00a0") + " ₽"
+    amount = f"{value:,.2f}".rstrip("0").rstrip(".")
+    return amount.replace(",", "\u00a0").replace(".", ",") + " ₽"
 
 
 def material_values(value: str) -> tuple[str, str]:
@@ -108,6 +111,11 @@ def estimate_text(estimate: dict[str, Any]) -> str:
         f"Позиций: {len(rows)}",
         f"Количество: {estimate.get('total_units', 0)} шт.",
     ]
+    if estimate.get("discount_enabled"):
+        summary.extend([
+            f"Скидка {estimate.get('discount_percent', 0)}%: {format_rub(estimate.get('discount_amount_rub'))}",
+            f"Стоимость со скидкой: {format_rub(estimate.get('total_after_discount_rub'))}",
+        ])
     unpriced = estimate.get("unpriced_line_count")
     if isinstance(unpriced, int) and unpriced:
         summary.append(f"Без цены: {unpriced} поз.")
@@ -141,6 +149,12 @@ def estimate_html(estimate: dict[str, Any]) -> str:
         if isinstance(unpriced, int) and unpriced
         else ""
     )
+    discount_html = (
+        f'<p style="font-size:16px;font-weight:700">Скидка {escape(str(estimate.get("discount_percent", 0)))}%: '
+        f'{escape(format_rub(estimate.get("discount_amount_rub")))} · '
+        f'Со скидкой: {escape(format_rub(estimate.get("total_after_discount_rub")))}</p>'
+        if estimate.get("discount_enabled") else ""
+    )
     body_rows = "".join(
         f"""
         <tr>
@@ -163,6 +177,7 @@ def estimate_html(estimate: dict[str, Any]) -> str:
         <span style="white-space:nowrap">Количество: <strong>{escape(str(estimate.get("total_units", 0)))} шт.</strong></span>&nbsp;&nbsp;
         {unpriced_html}
       </div>
+      {discount_html}
       <table style="width:100%;border-collapse:collapse;border:1px solid #e5e7eb;font-family:Arial,sans-serif;font-size:12px;line-height:1.35;font-variant-numeric:tabular-nums" cellpadding="0" cellspacing="0">
         <thead>
           <tr style="background:#f3f4f6;color:#374151">
@@ -224,7 +239,8 @@ def send_lead_email(
 
     message = EmailMessage()
     action = (
-        "Клиент просит связаться" if record.get("callback_requested_at")
+        "Клиент закрепил цену со скидкой 3%" if record.get("intent") == "quick_price_lock"
+        else "Клиент просит связаться" if record.get("callback_requested_at")
         else "Получен контакт для расчёта" if record.get("intent") == "estimate_access"
         else "Новая заявка с сайта"
     )
@@ -236,7 +252,13 @@ def send_lead_email(
     estimate = record.get("_estimate")
     if not isinstance(estimate, dict):
         estimate = None
+    price_lock = record.get("price_lock")
+    lock_notice = ""
+    if isinstance(price_lock, dict):
+        deadline = datetime.fromisoformat(price_lock["valid_until"]).astimezone(ZoneInfo("Europe/Moscow"))
+        lock_notice = f"Цена со скидкой закреплена до {deadline:%d.%m.%Y %H:%M} МСК для сохранённого состава."
     header_lines = (
+        lock_notice,
         f"Действие: {action}",
         f"Заявка: {record['id']}",
         f"Дата: {record['created_at']}",
@@ -277,6 +299,7 @@ def send_lead_email(
                   <tr><td style="padding-right:16px;color:#6b7280">Способ связи</td><td>{escape(CONTACT_METHOD_LABELS.get(contact_method, contact_method))}</td></tr>
                   <tr><td style="padding-right:16px;color:#6b7280">Комментарий</td><td>{escape(str(record["comment"] or "—"))}</td></tr>
                 </table>
+                <p>{escape(lock_notice)}</p>
                 {estimate_html(estimate)}
                 {manager_link}
               </main>

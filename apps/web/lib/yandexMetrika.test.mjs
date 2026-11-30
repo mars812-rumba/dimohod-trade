@@ -36,7 +36,9 @@ test("business goals use reachGoal at the confirmed conversion points", () => {
   assert.match(leadForm, /if \(!response\.ok\) throw/);
   assert.match(leadForm, /reachMetrikaGoal\(METRIKA_GOALS\.leadSubmitted/);
   const contactForm = readFileSync(new URL("../components/QuickEstimateContactForm.tsx", import.meta.url), "utf8");
-  assert.match(quickEstimate, /<QuickEstimateContactForm/);
+  const pricePanel = readFileSync(new URL("../components/QuickEstimatePricePanel.tsx", import.meta.url), "utf8");
+  assert.match(quickEstimate, /<QuickEstimatePricePanel/);
+  assert.match(pricePanel, /<QuickEstimateContactForm/);
   assert.match(contactForm, /reachMetrikaGoal\(METRIKA_GOALS\.quickEstimateContactSent/);
   assert.match(component, /a\[href\^=\"tel:\"\]/);
 });

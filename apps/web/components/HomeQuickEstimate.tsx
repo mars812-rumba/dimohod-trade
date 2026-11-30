@@ -18,7 +18,6 @@ import {
 } from "@/lib/chimneyCalculation";
 import {
   buildChimneyEstimate,
-  formatRub,
   type CatalogEstimateMatch,
 } from "@/lib/chimneyEstimate";
 import { CHIMNEY_ENGINEERING_RULES } from "@/lib/configuratorEngineeringRules";
@@ -44,7 +43,9 @@ import {
   type QuickEstimateRoute,
 } from "@/lib/homeQuickEstimate";
 import styles from "./HomeQuickEstimate.module.css";
-import { QuickEstimateContactForm } from "./QuickEstimateContactForm";
+import { QuickEstimatePricePanel } from "./QuickEstimatePricePanel";
+import { useQuickEstimateOffer } from "./useQuickEstimateOffer";
+import { offerEstimate, offerDate, offerState, formatOfferRub } from "@/lib/quickEstimateOffer";
 import { QuickEstimateScheme } from "./QuickEstimateScheme";
 
 type Step = 0 | 1 | 2 | 4;
@@ -337,9 +338,10 @@ export function HomeQuickEstimate({
   }, [step, route, choosingRoute]);
 
   useEffect(() => {
-    const raw = window.sessionStorage.getItem(QUICK_ESTIMATE_RETURN_KEY);
+    let raw: string | null;
+    try { raw = window.sessionStorage.getItem(QUICK_ESTIMATE_RETURN_KEY); } catch { return; }
     if (!raw) return;
-    window.sessionStorage.removeItem(QUICK_ESTIMATE_RETURN_KEY);
+    // Retain the return snapshot across reloads; its age and version are checked below.
     try {
       const saved = JSON.parse(raw) as Partial<QuickEstimateReturnState>;
       if (
@@ -419,11 +421,16 @@ export function HomeQuickEstimate({
     : [], [answers, calculation]);
 
   async function downloadEstimatePdf() {
-    if (!estimate || pdfStatus === "generating") return;
+    if (!pricedEstimate || pdfStatus === "generating") return;
     setPdfStatus("generating");
     try {
       await downloadChimneyEstimatePdf({
-        ...estimate,
+        ...pricedEstimate,
+        reviewItems: [...pricedEstimate.reviewItems, ...(pricing.offer && pricedEstimate.discountEnabled ? [
+          pricing.offer.price_lock && offerState(pricing.offer, pricing.serverNow) === "locked"
+            ? `Цена со скидкой 3% закреплена до ${offerDate(pricing.offer.price_lock.valid_until)} для этого состава.`
+            : `Предложение со скидкой 3% доступно до ${offerDate(pricing.offer.expires_at)}. Для закрепления цены на 24 часа отправьте номер телефона в форме расчёта.`,
+        ] : [])],
         customer: leadCustomer ?? undefined,
         generatedAt: new Date(),
       });
@@ -483,12 +490,16 @@ export function HomeQuickEstimate({
     calculationErrors: calculation.errors,
   }) : null, [answers, bom, calculation, matches]);
 
+  const pricing = useQuickEstimateOffer(estimate, step === 4 && matchStatus === "ready", assetBasePath);
+  const pricedEstimate = estimate ? offerEstimate(estimate, pricing.offer, pricing.serverNow) : null;
+
   const canContinue = step === 0 ? Boolean(objectType)
     : step === 1 ? Boolean(equipmentStatus && outlet)
     : step === 2 ? Boolean(route) && !choosingRoute && (route === "ceiling" || Number(outdoorHeight) > 0)
     : false;
 
   function restart() {
+    try { window.sessionStorage.removeItem(QUICK_ESTIMATE_RETURN_KEY); } catch { /* Storage may be disabled. */ }
     resetSolutionsCalculatorAnalytics();
     setStep(firstStep);
     setObjectType(fixedObjectType ?? null);
@@ -527,11 +538,15 @@ export function HomeQuickEstimate({
       matchStatus: matchStatus === "error" ? "error" : "ready",
       lead,
     };
-    window.sessionStorage.setItem(QUICK_ESTIMATE_RETURN_KEY, JSON.stringify(snapshot));
+    try { window.sessionStorage.setItem(QUICK_ESTIMATE_RETURN_KEY, JSON.stringify(snapshot)); } catch { /* The visible result still works without browser storage. */ }
   }
 
   useEffect(() => {
-    if (step === 4 && matchStatus === "ready" && lead && estimate?.lines.length && calculation && !calculation.errors.length) {
+    if (step === 4 && (matchStatus === "ready" || matchStatus === "error")) rememberQuickEstimate();
+  }, [step, matchStatus, answers, matches, lead]);
+
+  useEffect(() => {
+    if (step === 4 && matchStatus === "ready" && estimate?.lines.length && calculation && !calculation.errors.length) {
       trackSolutionsCalculator("result", { scenario: answers?.objectType ?? "quick", source: leadSource });
     }
   }, [step, matchStatus, lead, estimate, calculation, answers?.objectType, leadSource]);
@@ -570,7 +585,7 @@ export function HomeQuickEstimate({
           <p>{introDescription}</p>
         </div>
 
-        <div className={`${styles.quiz}${step !== 4 || !lead ? ` ${styles.mobileStep}` : ""}`} ref={quizRef}>
+        <div className={`${styles.quiz}${step !== 4 ? ` ${styles.mobileStep}` : ""}`} ref={quizRef}>
           <div className={styles.topbar}>
             <button className={styles.back} disabled={step === firstStep} onClick={() => setStep(step === 4 ? 2 : (step - 1) as Step)} type="button">Назад</button>
             <div className={styles.progress}>
@@ -679,19 +694,12 @@ export function HomeQuickEstimate({
 
             {step === 4 ? <>
               <div className={styles.heading}>
-                <h3>{lead ? "Предварительный расчёт готов" : "Получить расчёт"}</h3>
-                <p>{lead ? "Перед заказом менеджер проверит комплект по вашим замерам." : "Оставьте номер телефона, чтобы увидеть состав комплекта и предварительную стоимость. Имя не требуется."}</p>
+                <h3>Предварительный расчёт готов</h3>
+                <p>Схема, состав и стоимость комплекта — ниже. Перед заказом менеджер проверит размеры и совместимость.</p>
               </div>
               {matchStatus === "loading" ? <p className={styles.status} role="status">Подбираем изделия каталога и считаем стоимость…</p> : null}
               {matchStatus === "error" ? <p className={styles.status} role="status">Каталог временно не ответил. Предварительный состав комплекта рассчитан, стоимость уточним после замеров.</p> : null}
-              {!lead && estimate && calculation ? <QuickEstimateContactForm
-                apiBaseUrl={assetBasePath}
-                disabled={matchStatus !== "ready" && matchStatus !== "error"}
-                estimate={estimate}
-                onSubmitted={setLead}
-                source={leadSource}
-              /> : null}
-              {lead && estimate && calculation ? <>
+              {estimate && pricedEstimate && calculation ? <>
                 {answers && schemeCalculation ? (
                   <QuickEstimateScheme answers={answers} calculation={schemeCalculation} />
                 ) : null}
@@ -701,7 +709,7 @@ export function HomeQuickEstimate({
                     <small>{estimate.lines.length} позиций</small>
                   </summary>
                   <ul className={styles.bom} aria-label="Состав комплекта">
-                    {estimate.lines.map((line) => {
+                    {pricedEstimate.lines.map((line) => {
                       const item = matches[line.key]?.item;
                       const href = item ? quickEstimateProductHref(item) : null;
                       const image = item?.primary_image;
@@ -732,29 +740,25 @@ export function HomeQuickEstimate({
                           </span>
                         </div>
                         <strong>{line.quantity} шт.</strong>
-                        <small className={styles.bomPrice}>{line.lineTotalRub === null ? "Цена по запросу" : formatRub(line.lineTotalRub)}</small>
+                        <small className={styles.bomPrice}>{line.lineTotalRub === null ? "Цена по запросу" : formatOfferRub(line.lineTotalRub)}</small>
                       </li>;
                     })}
                   </ul>
                 </details>
 
-                <div className={styles.resultOverview}>
-                  <div className={styles.priceCard}>
-                    <small>{estimate.unpricedLineCount ? "Стоимость найденных позиций" : "Ориентировочная стоимость"}</small>
-                    <strong>{matchStatus === "loading" ? "…" : formatRub(estimate.knownSubtotalRub)}</strong>
-                    <p>{estimate.lines.length} позиций · {estimate.totalUnits} изделий{estimate.unpricedLineCount ? ` · без цены: ${estimate.unpricedLineCount}` : ""}</p>
-                  </div>
-                  {answers ? <div className={styles.assumptions}><strong>Что приняли в расчёте</strong><ul>{quickEstimateAssumptions(answers).map((item) => <li key={item}>{item}</li>)}</ul></div> : null}
-                </div>
-                <div className={styles.reviewRequest}>
-                  {leadSubmitted ? <p role="status"><strong>Запрос отправлен.</strong> Менеджер свяжется с вами по указанному контакту.</p> : <>
-                    <button className={styles.reviewButton} disabled={callbackStatus === "sending"} onClick={requestCallback} type="button">
-                      {callbackStatus === "sending" ? "Отправляем запрос…" : "Связаться со мной"}
-                    </button>
-                    <p>Менеджер свяжется с вами, уточнит детали и поможет оформить заказ. Контакт и расчёт уже сохранены.</p>
-                  </>}
+                <QuickEstimatePricePanel key={JSON.stringify(answers)} estimate={pricedEstimate} pricing={pricing}
+                  lead={lead} source={leadSource} api={assetBasePath} catalogLoading={matchStatus === "loading" || matchStatus === "idle"} onSubmitted={receipt => {
+                    setLead(receipt);
+                    trackSolutionsCalculator("submit", { source: leadSource });
+                  }} />
+                {answers ? <div className={styles.assumptions}><strong>Что приняли в расчёте</strong><ul>{quickEstimateAssumptions(answers).map((item) => <li key={item}>{item}</li>)}</ul></div> : null}
+                {lead && !lead.priceLock && !leadSubmitted ? <div className={styles.reviewRequest}>
+                  <button className={styles.reviewButton} disabled={callbackStatus === "sending"} onClick={requestCallback} type="button">
+                    {callbackStatus === "sending" ? "Отправляем запрос…" : "Связаться со мной"}
+                  </button>
+                  <p>Менеджер свяжется с вами, уточнит детали и поможет оформить заказ. Контакт и расчёт уже сохранены.</p>
                   {callbackStatus === "error" ? <p className={styles.formError} role="alert">{callbackError}</p> : null}
-                </div>
+                </div> : null}
 
                 <p className={styles.precisionNotice}><strong>Это предварительный расчёт.</strong> Менеджер проверит размеры, совместимость и позиции без цены перед заказом.</p>
                 <section className={styles.received} aria-labelledby="quick-estimate-received-title">
