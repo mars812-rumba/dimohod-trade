@@ -13,6 +13,8 @@
 .featured { grid-column: 1 / -1; display: grid; grid-template-columns: 1.25fr .75fr; }
 .image { position: relative; display: block; min-height: 280px; overflow: hidden; background: #d8ddda; }
 .image img { object-fit: cover; transition: transform .28s ease; }
+.uncroppedImage { height: clamp(360px, 60vw, 480px); }
+.uncroppedImage img { object-fit: contain; }
 .image:hover img { transform: scale(1.018); }
 .image span { position: absolute; right: 10px; bottom: 10px; padding: 6px 8px; border-radius: 4px; background: rgba(17,34,40,.82); color: #fff; font-size: 10px; }
 .cardBody { display: flex; min-height: 280px; flex-direction: column; padding: 26px; }

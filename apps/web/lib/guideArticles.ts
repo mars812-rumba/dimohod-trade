@@ -39,6 +39,7 @@ export type GuideArticle = {
   imageAlt: string;
   imageCaption?: string;
   imageLayout?: "landscape" | "portrait";
+  cardImage?: GuideImage;
   inlineImages?: GuideImage[];
   readingTime: string;
   summary: string;
@@ -236,6 +237,13 @@ export const guideArticles: GuideArticle[] = [
     imageAlt: "Печь Dacha 2 и участок дымохода до потолка в доме в СНТ Дунай",
     imageCaption: "Печь Dacha 2 в каркасном доме в СНТ «Дунай»",
     imageLayout: "portrait",
+    cardImage: {
+      src: "/images/works/object-1/03.webp",
+      alt: "Выход окрашенного дымохода на зелёной кровле дома в СНТ Дунай",
+      caption: "Выход дымохода со стороны крыши в СНТ «Дунай»",
+      width: 1086,
+      height: 1448,
+    },
     readingTime: "9 минут",
     summary:
       "В каркасном доме в СНТ «Дунай» мы установили печь Dacha 2 и вывели дымоход через крышу. Из комнаты видны печь и труба до потолка, на чердаке — участок между деревянными конструкциями, с улицы — выход на зелёный скат. Разберём трассу от печи до крыши, детали проходных узлов и стоимость этого заказа.",

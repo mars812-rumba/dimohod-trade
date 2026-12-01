@@ -102,14 +102,14 @@ export default function GuidesPage() {
         <section className={styles.grid} aria-label="Статьи о дымоходах">
           {guideArticles.map((article, index) => (
             <article className={`${styles.card} ${index === 0 ? styles.featured : ""}`} key={article.slug}>
-              <Link className={styles.image} href={`/guides/${article.slug}`}>
+              <Link className={`${styles.image}${article.cardImage ? ` ${styles.uncroppedImage}` : ""}`} href={`/guides/${article.slug}`}>
                 <Image
-                  alt={article.imageAlt}
+                  alt={article.cardImage?.alt ?? article.imageAlt}
                   fill
                   sizes={index === 0 ? "(max-width: 760px) 100vw, 65vw" : "(max-width: 760px) 100vw, 33vw"}
-                  src={`${assetBasePath}${article.image}`}
+                  src={`${assetBasePath}${article.cardImage?.src ?? article.image}`}
                 />
-                <span>{article.imageCaption ?? "Концептуальная визуализация"}</span>
+                <span>{article.cardImage?.caption ?? article.imageCaption ?? "Концептуальная визуализация"}</span>
               </Link>
               <div className={styles.cardBody}>
                 <p>{article.eyebrow} · {article.readingTime}</p>
