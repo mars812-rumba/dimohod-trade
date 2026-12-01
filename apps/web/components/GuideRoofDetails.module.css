@@ -21,7 +21,18 @@
 .diagram a:hover, .partLink:hover, .roofParts a:hover { color: #7d2912; }
 .diagram a:focus-visible, .partLink:focus-visible, .roofParts a:focus-visible { outline: 3px solid #a03618; outline-offset: 4px; }
 .costTable { margin: 24px 0; }
+.startParts { display: grid; gap: 24px; margin: 28px 0; padding-left: 28px; list-style: decimal; }
+.startParts li { padding: 0 0 24px 4px; border-bottom: 1px solid var(--guide-line); }
+.startParts li:last-child { padding-bottom: 0; border-bottom: 0; }
+.startParts li::marker { color: #a03618; font-weight: 700; }
+.startPartLink { display: flex; align-items: center; gap: 20px; color: #a03618; font-size: 17px; font-weight: 650; line-height: 1.5; text-underline-offset: 3px; }
+.startPartLink img { display: block; flex-shrink: 0; width: 88px; height: 112px; object-fit: contain; background: #fff; }
+.startParts li p { margin: 16px 0 0; }
+.startPartLink:hover { color: #7d2912; }
+.startPartLink:focus-visible { outline: 3px solid #a03618; outline-offset: 4px; }
 @media (max-width: 560px) {
+  .startPartLink { gap: 14px; font-size: 16px; }
+  .startPartLink img { width: 72px; height: 96px; }
   .partsTable { font-size: 14px; }
   .partsTable th, .partsTable td { padding: 12px 10px; }
   .partsTable th:first-child { width: 43%; }

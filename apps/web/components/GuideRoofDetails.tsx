@@ -2,7 +2,11 @@ import Image from "next/image";
 import Link from "next/link";
 import { unstable_cache } from "next/cache";
 import { getProduct } from "@/lib/api";
+import type { MediaItem } from "@/lib/api";
 import { roofGuideImage } from "@/lib/roofGuideMedia";
+import { getReadyKit } from "@/lib/readyKits";
+import { productSelectionPath } from "@/lib/productUrls";
+import { roofGuideStartLines } from "@/lib/roofGuideStart";
 import styles from "./GuideRoofDetails.module.css";
 import costStyles from "./GuideProjectCosts.module.css";
 
@@ -34,13 +38,43 @@ const getPartImage = unstable_cache(async (slug: string) => {
 async function PartImage({ slug, name }: { slug: string; name: string }) {
   const image = await getPartImage(slug).catch(() => null);
   if (!image) return null;
+  return <CataloguePartImage image={image}
+    name={slug === "homut-v-perekrytie" && image.role === "top" ? `${name} — вид сверху, кольцо с двумя ушками` : name} />;
+}
+
+function CataloguePartImage({ image, name }: { image: MediaItem; name: string }) {
   const base = process.env.NEXT_BASE_PATH ?? "";
+  const src = image.url;
   return <Image
-    src={image.url.startsWith("/") ? `${base}${image.url}` : image.url}
-    alt={slug === "homut-v-perekrytie" && image.role === "top" ? `${name} — вид сверху, кольцо с двумя ушками` : name}
+    src={src.startsWith("/") ? `${base}${src}` : src}
+    alt={name}
     width={image.width ?? 800} height={image.height ?? 1200}
-    sizes="(max-width: 560px) 140px, 220px" unoptimized
+    sizes="(max-width: 560px) 140px, 220px"
+    unoptimized={!src.startsWith("/") || /\.webp(?:\?|$)/i.test(src)}
   />;
+}
+
+const getStartLines = unstable_cache(async () => {
+  const result = await getReadyKit("cherez-perekrytie-4m-d120");
+  return roofGuideStartLines(result?.kit.lines ?? []);
+}, ["roof-guide-start-v1"], { revalidate: 300, tags: ["roof-guide-start"] });
+
+export async function GuideStoveStart() {
+  const parts = await getStartLines().catch(() => roofGuideStartLines([]));
+  return <ol className={styles.startParts}>
+    {parts.map(part => {
+      const href = part.line
+        ? productSelectionPath(part.line.product_slug, part.line, part.line.article)
+        : productSelectionPath(part.productSlug, part);
+      return <li key={part.article}>
+        <Link className={styles.startPartLink} href={href}>
+          {part.line?.primary_image ? <CataloguePartImage image={part.line.primary_image} name={part.title} /> : null}
+          <span>{part.title}</span>
+        </Link>
+        <p>{part.description}</p>
+      </li>;
+    })}
+  </ol>;
 }
 
 export function GuideCeilingPassage() {
@@ -65,7 +99,13 @@ export function GuideCeilingPassage() {
             </Link></th>
             <td>{part.description}</td>
           </tr>)}
-          <tr><th scope="row">Верхний и нижний фланцы</th><td>Закрывают проём со стороны верхнего помещения и потолка. Нижний фланец виден из комнаты.</td></tr>
+          <tr>
+            <th scope="row"><Link className={styles.partLink} href="/product/flanets-dekorativnyy">
+              <PartImage slug="flanets-dekorativnyy" name="Фланец декоративный" />
+              <span>Верхний и нижний фланцы</span>
+            </Link></th>
+            <td>Закрывают проём со стороны верхнего помещения и потолка. Нижний фланец виден из комнаты.</td>
+          </tr>
         </tbody>
       </table>
     </div>

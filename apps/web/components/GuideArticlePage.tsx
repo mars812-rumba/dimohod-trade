@@ -21,7 +21,7 @@ import { GuideProjectCosts } from "./GuideProjectCosts";
 import { GuideStoveActions } from "./GuideStoveActions";
 import { LeadForm } from "./LeadForm";
 import { GuideImagePair, GuideRouteActions, GuideRoutePrices, GuideRouteSchemes } from "./GuideRouteComparison";
-import { GuideCeilingPassage, GuideDunayCost, GuideRoofProducts } from "./GuideRoofDetails";
+import { GuideCeilingPassage, GuideDunayCost, GuideRoofProducts, GuideStoveStart } from "./GuideRoofDetails";
 
 // Editorial links are stored as text, never as executable HTML.
 function GuideParagraphText({ text }: { text: string }) {
@@ -147,6 +147,7 @@ export function GuideArticlePage({ article }: GuideArticlePageProps) {
                   <p><GuideParagraphText text={paragraph} /></p>
                   {isRouteComparison && section.id === "kit-price-comparison" && index === 0 ? <GuideRoutePrices /> : null}
                 </Fragment>)}
+                {isRoofGuide && section.id === "stove-start" ? <GuideStoveStart /> : null}
                 {isRoofGuide && section.id === "ceiling-passage" ? <GuideCeilingPassage /> : null}
                 {isRoofGuide && section.id === "roof-passage" ? <GuideRoofProducts /> : null}
                 {isRoofGuide && section.id === "dunay-cost" ? <GuideDunayCost /> : null}
