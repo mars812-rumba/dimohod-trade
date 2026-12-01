@@ -1056,6 +1056,16 @@ export default async function HomePage() {
                 loading="lazy"
                 allowFullScreen
               />
+              <a
+                className={styles.mapRouteCover}
+                href="https://yandex.ru/maps/org/dymokhod_treyd/1368513691/"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <MapPin size={22} aria-hidden />
+                <span>Как добраться до нас</span>
+                <ArrowRight size={20} aria-hidden />
+              </a>
             </div>
           </div>
         </div>

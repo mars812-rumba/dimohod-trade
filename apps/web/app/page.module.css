@@ -2380,6 +2380,7 @@
 }
 
 .mapFrame {
+  position: relative;
   height: 440px;
 }
 
@@ -2389,6 +2390,41 @@
   height: 100%;
   border: 0;
   background: #e8edef;
+}
+
+.mapRouteCover {
+  /* Cover the ad strip, preserving the map's attribution and scale below it. */
+  position: absolute;
+  z-index: 1;
+  right: 0;
+  bottom: 20px;
+  left: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  height: 72px;
+  padding: 0 16px;
+  color: #a63c17;
+  background: #fff3ec;
+  border-top: 1px solid #e8cbbb;
+  font-size: 15px;
+  font-weight: 750;
+  text-decoration: none;
+}
+
+.mapRouteCover svg {
+  flex-shrink: 0;
+}
+
+.mapRouteCover:hover {
+  color: #813011;
+  background: #ffe5d6;
+}
+
+.mapRouteCover:focus-visible {
+  outline: 3px solid #a63c17;
+  outline-offset: -5px;
 }
 
 @media (max-width: 1020px) {
