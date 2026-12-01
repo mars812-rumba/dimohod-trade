@@ -19,7 +19,7 @@ export const roofGuideStartParts = [
     article: "DT-SW50-19-11-D120-220", productSlug: "sendvich-zaglushka-opornaya",
     diameter_mm: 120, outer_diameter_mm: 220, length_mm: null,
     title: "Опорная заглушка Ø120/220 мм",
-    description: "Стоит над шибером, на переходе к сэндвичу. Закрывает снизу кольцевое пространство между стенками сэндвича, а дымовой канал диаметром 120 мм в центре остаётся открытым.",
+    description: "Это переходник с одностенной трубы на сэндвич. В этом комплекте он стоит над шибером.",
   },
   {
     article: "DT-SW50-19-00-D120-220", productSlug: "sendvich-truba",
