@@ -21,6 +21,20 @@ import { GuideProjectCosts } from "./GuideProjectCosts";
 import { GuideStoveActions } from "./GuideStoveActions";
 import { LeadForm } from "./LeadForm";
 import { GuideImagePair, GuideRouteActions, GuideRoutePrices, GuideRouteSchemes } from "./GuideRouteComparison";
+import { GuideCeilingPassage, GuideDunayCost, GuideRoofProducts } from "./GuideRoofDetails";
+
+// Editorial links are stored as text, never as executable HTML.
+function GuideParagraphText({ text }: { text: string }) {
+  const parts = [];
+  let start = 0;
+  for (const match of text.matchAll(/\[([^\]]+)\]\((\/[^\s)]+)\)/g)) {
+    parts.push(text.slice(start, match.index));
+    parts.push(<Link key={match.index} href={match[2]}>{match[1]}</Link>);
+    start = match.index! + match[0].length;
+  }
+  parts.push(text.slice(start));
+  return <>{parts}</>;
+}
 
 type GuideArticlePageProps = {
   article: GuideArticle;
@@ -30,6 +44,7 @@ export function GuideArticlePage({ article }: GuideArticlePageProps) {
   const assetBasePath = process.env.NEXT_BASE_PATH ?? "";
   const isStoveGuide = article.slug === "komplekt-dymohoda-dlya-pechi";
   const isRouteComparison = article.layout === "route-comparison";
+  const isRoofGuide = article.slug === "dymohod-cherez-krovlyu";
   const usesQuickCalculation = isStoveGuide || isRouteComparison;
   const calculationHref = usesQuickCalculation ? "/bystryy-raschet" : guideConfiguratorHref;
   const calculationClassName = `${styles.primaryButton}${usesQuickCalculation ? ` ${styles.costButton}` : ""}`;
@@ -129,11 +144,14 @@ export function GuideArticlePage({ article }: GuideArticlePageProps) {
               <section className={styles.section} id={section.id} key={section.title}>
                 <h2>{section.title}</h2>
                 {section.paragraphs.map((paragraph, index) => <Fragment key={paragraph}>
-                  <p>{paragraph}</p>
+                  <p><GuideParagraphText text={paragraph} /></p>
                   {isRouteComparison && section.id === "kit-price-comparison" && index === 0 ? <GuideRoutePrices /> : null}
                 </Fragment>)}
+                {isRoofGuide && section.id === "ceiling-passage" ? <GuideCeilingPassage /> : null}
+                {isRoofGuide && section.id === "roof-passage" ? <GuideRoofProducts /> : null}
+                {isRoofGuide && section.id === "dunay-cost" ? <GuideDunayCost /> : null}
                 {section.images?.length ? <GuideImagePair images={section.images} /> : null}
-                {section.afterMediaParagraphs?.map(paragraph => <p key={paragraph}>{paragraph}</p>)}
+                {section.afterMediaParagraphs?.map(paragraph => <p key={paragraph}><GuideParagraphText text={paragraph} /></p>)}
                 {section.links?.length ? <div className={styles.sectionLinks}>
                   {section.links.map(link => <Link href={link.href} key={link.href}>{link.label} <ArrowRight size={16} aria-hidden /></Link>)}
                 </div> : null}
@@ -143,6 +161,10 @@ export function GuideArticlePage({ article }: GuideArticlePageProps) {
                     {section.items.map((item) => <li key={item}>{item}</li>)}
                   </ul>
                 ) : null}
+                {section.orderedItems?.length ? <ol className={styles.articleList}>
+                  {section.orderedItems.map(item => <li key={item}>{item}</li>)}
+                </ol> : null}
+                {section.afterItemsParagraphs?.map(paragraph => <p className={styles.afterList} key={paragraph}>{paragraph}</p>)}
                 {article.slug === "komplekt-dymohoda-dlya-pechi" && section.id === "stove-kit-composition" ? <GuideStoveActions /> : null}
               </section>
             ))}

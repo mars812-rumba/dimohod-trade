@@ -20,6 +20,11 @@
 
 .articleList li { padding-left: 4px; }
 .articleList li::marker { color: var(--guide-accent); }
+ol.articleList { list-style: decimal; }
+.section p.afterList { margin-top: 24px; }
+.section p a { color: #a03618; text-underline-offset: 3px; }
+.section p a:hover { color: #7d2912; }
+.section p a:focus-visible { outline: 3px solid #a03618; outline-offset: 3px; }
 
 .shell {
   width: min(1180px, calc(100% - 40px));

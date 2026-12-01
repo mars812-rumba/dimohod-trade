@@ -1,0 +1,32 @@
+.diagram { margin: 28px 0; }
+.diagram a { display: block; color: #a03618; text-decoration: none; }
+.diagram img { display: block; width: 100%; height: auto; border: 1px solid var(--guide-line); border-radius: 12px; }
+.diagram a span { display: inline-block; margin-top: 12px; padding: 8px 0; font-size: 15px; font-weight: 650; text-decoration: underline; text-underline-offset: 3px; }
+.diagram figcaption, .roofParts figcaption { margin-top: 8px; color: #435257; font-size: 14px; line-height: 1.5; }
+.tableWrap { margin: 28px 0; border: 1px solid var(--guide-line); border-radius: 12px; overflow: hidden; background: #fff; }
+.partsTable { width: 100%; table-layout: fixed; border-collapse: collapse; font-size: 16px; line-height: 1.55; }
+.partsTable caption { padding: 16px; text-align: left; font-weight: 700; }
+.partsTable th, .partsTable td { padding: 16px; vertical-align: top; text-align: left; border-top: 1px solid var(--guide-line); overflow-wrap: anywhere; }
+.partsTable th:first-child { width: 38%; }
+.partsTable thead { background: #e8eeee; }
+.partsTable tbody th { font-weight: 600; }
+.partsTable tbody tr:nth-child(even) { background: #f4f6f5; }
+.partsTable tbody tr:hover { background: #fff0e8; }
+.partLink { display: grid; gap: 12px; color: #a03618; text-underline-offset: 3px; }
+.partLink img { display: block; width: 100%; height: 126px; object-fit: contain; background: #fff; }
+.roofParts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; margin: 28px 0; }
+.roofParts figure { margin: 0; min-width: 0; }
+.roofParts a { display: grid; gap: 12px; color: #a03618; font-size: 16px; font-weight: 650; line-height: 1.5; text-underline-offset: 3px; }
+.roofParts img { display: block; width: 100%; height: 230px; object-fit: contain; border-radius: 12px; background: #fff; }
+.diagram a:hover, .partLink:hover, .roofParts a:hover { color: #7d2912; }
+.diagram a:focus-visible, .partLink:focus-visible, .roofParts a:focus-visible { outline: 3px solid #a03618; outline-offset: 4px; }
+.costTable { margin: 24px 0; }
+@media (max-width: 560px) {
+  .partsTable { font-size: 14px; }
+  .partsTable th, .partsTable td { padding: 12px 10px; }
+  .partsTable th:first-child { width: 43%; }
+  .partLink img { height: 110px; }
+  .roofParts { gap: 12px; }
+  .roofParts a { font-size: 14px; }
+  .roofParts img { height: 180px; }
+}

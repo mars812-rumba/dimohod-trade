@@ -19,10 +19,12 @@ const rows = [
 
 export function GuideImagePair({ images }: { images: readonly GuideImage[] }) {
   const base = process.env.NEXT_BASE_PATH ?? "";
-  return <div className={styles.images}>
+  return <div className={`${styles.images}${images.length === 1 ? ` ${styles.singleImage}` : ""}`}>
     {images.map(image => <figure key={image.src}>
       <Image src={`${base}${image.src}`} alt={image.alt} width={image.width ?? 960} height={image.height ?? 1280}
-        sizes="(max-width: 560px) calc(100vw - 28px), (max-width: 860px) 45vw, 350px" />
+        sizes={images.length === 1
+          ? "(max-width: 560px) calc(100vw - 28px), 560px"
+          : "(max-width: 560px) calc(100vw - 28px), (max-width: 860px) 45vw, 350px"} />
       <figcaption>{image.caption}</figcaption>
     </figure>)}
   </div>;
