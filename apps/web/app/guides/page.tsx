@@ -19,7 +19,7 @@ export const metadata: Metadata = {
     locale: "ru_RU",
     url: "/guides",
     title: "Практические статьи о дымоходах",
-    description: "Пять сценариев, исходные данные и переход к расчёту комплекта.",
+    description: "Маршруты дымоходов, примеры объектов и переход к расчёту комплекта.",
     images: [{
       url: guideArticles[0].image,
       width: 1672,
@@ -30,7 +30,7 @@ export const metadata: Metadata = {
   twitter: {
     card: "summary_large_image",
     title: "Практические статьи о дымоходах",
-    description: "Пять сценариев, исходные данные и переход к расчёту комплекта.",
+    description: "Маршруты дымоходов, примеры объектов и переход к расчёту комплекта.",
     images: [guideArticles[0].image],
   },
 };

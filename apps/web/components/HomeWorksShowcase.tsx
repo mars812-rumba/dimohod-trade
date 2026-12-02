@@ -1,8 +1,9 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { ChevronLeft, ChevronRight, Maximize2, X } from "lucide-react";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import styles from "./HomeWorksShowcase.module.css";
 
 type WorkPhoto = {
@@ -15,6 +16,7 @@ type WorkObject = {
   published?: boolean;
   scenario?: string;
   coverPhoto?: string;
+  articleHref?: string;
   photos: WorkPhoto[];
   details?: {
     location: string;
@@ -304,6 +306,34 @@ const workObjects: WorkObject[] = [
       { src: "/images/works/object-9/06.webp", alt: "Дымоходы на кровле мангальной зоны" },
     ],
   },
+  {
+    id: 12,
+    scenario: "Дымоход по фасаду · Васкелово",
+    coverPhoto: "/images/guides/vaskelovo/04.webp",
+    articleHref: "/guides/dymohod-po-fasadu-vaskelovo",
+    details: {
+      location: "Васкелово",
+      title: "Печь «Бахта» и дымоход через стену",
+      description: "Дымоход поднимается вдоль фасада мимо свеса крыши. Суммы приведены по коммерческому предложению от 2 декабря 2026 года.",
+      specifications: ["Заднее подключение печи", "Сэндвич-трубы Ø115/215 мм"],
+      prices: [
+        { label: "Товары после общей скидки", value: "98 289 ₽" },
+        { label: "Установка печи и монтаж дымохода", value: "30 000 ₽" },
+        { label: "Защита стены с материалами", value: "4 990 ₽" },
+        { label: "Расходные материалы", value: "4 000 ₽" },
+        { label: "Доставка", value: "4 000 ₽" },
+        { label: "Итого по предложению", value: "141 279 ₽" },
+      ],
+    },
+    photos: [
+      { src: "/images/guides/vaskelovo/04.webp", alt: "Дымоход на фасаде дома в Васкелово" },
+      { src: "/images/guides/vaskelovo/03.webp", alt: "Печь «Бахта» в комнате" },
+      { src: "/images/guides/vaskelovo/02.webp", alt: "Заднее подключение печи к стеновому участку" },
+      { src: "/images/guides/vaskelovo/06.webp", alt: "Соединение за печью крупным планом" },
+      { src: "/images/guides/vaskelovo/05.webp", alt: "Тройник и две консоли на фасаде" },
+      { src: "/images/guides/vaskelovo/01.webp", alt: "Оголовок и распорки над кровлей" },
+    ],
+  },
 ];
 
 export function HomeWorksShowcase({ objectIds }: { objectIds?: number[] } = {}) {
@@ -320,6 +350,14 @@ export function HomeWorksShowcase({ objectIds }: { objectIds?: number[] } = {}) 
   const activeObject = visibleObjects[objectIndex] ?? visibleObjects[0];
   const activePhoto = activeObject.photos[photoIndex];
   const activeLabel = activeObject.scenario ?? `Объект ${activeObject.id}`;
+
+  useEffect(() => {
+    const requestedId = Number(new URLSearchParams(window.location.search).get("object"));
+    const index = visibleObjects.findIndex(object => object.id === requestedId);
+    if (index >= 0) setObjectIndex(index);
+    // Apply the incoming object link once; subsequent choices belong to the visitor.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const selectObject = (index: number) => {
     setObjectIndex(index);
@@ -411,6 +449,9 @@ export function HomeWorksShowcase({ objectIds }: { objectIds?: number[] } = {}) 
                 <p className={styles.objectLocation}>{activeObject.details.location}</p>
                 <h3>{activeObject.details.title}</h3>
                 <p>{activeObject.details.description}</p>
+                {activeObject.articleHref ? <Link className={styles.articleLink} href={activeObject.articleHref}>
+                  Разбор объекта и полная смета <ChevronRight size={17} aria-hidden />
+                </Link> : null}
                 <ul aria-label="Характеристики дымохода">
                   {activeObject.details.specifications.map((specification) => (
                     <li key={specification}>{specification}</li>

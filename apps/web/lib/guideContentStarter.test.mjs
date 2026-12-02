@@ -5,8 +5,8 @@ import { guideArticles, guideArticleBySlug } from "./guideArticles.ts";
 
 const textOf = article => article.sections.flatMap(section => [section.title, ...section.paragraphs, ...(section.items ?? [])]).join("\n");
 
-test("starter content preserves five existing routes, images and valid related links", () => {
-  assert.deepEqual(guideArticles.map(article => article.slug), ["dymohod-dlya-bani", "dymohod-cherez-stenu", "dymohod-cherez-krovlyu", "komplekt-dymohoda-dlya-pechi", "komplekt-s-troynikom-90"]);
+test("starter content preserves existing routes and adds the Vaskelovo case with valid media and links", () => {
+  assert.deepEqual(guideArticles.map(article => article.slug), ["dymohod-dlya-bani", "dymohod-cherez-stenu", "dymohod-cherez-krovlyu", "komplekt-dymohoda-dlya-pechi", "komplekt-s-troynikom-90", "dymohod-po-fasadu-vaskelovo"]);
   for (const article of guideArticles) {
     assert.ok(existsSync(new URL(`../public${article.image}`, import.meta.url)));
     assert.equal(new Set(article.sections.map(section => section.title)).size, article.sections.length);

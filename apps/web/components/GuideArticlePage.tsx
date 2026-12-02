@@ -22,6 +22,7 @@ import { GuideStoveActions } from "./GuideStoveActions";
 import { LeadForm } from "./LeadForm";
 import { GuideImagePair, GuideRouteActions, GuideRoutePrices, GuideRouteSchemes } from "./GuideRouteComparison";
 import { GuideCeilingPassage, GuideDunayCost, GuideRoofProducts, GuideStoveStart } from "./GuideRoofDetails";
+import { GuideVaskelovoCost, GuideVaskelovoPart, GuideVaskelovoPassage } from "./GuideVaskelovoDetails";
 
 // Editorial links are stored as text, never as executable HTML.
 function GuideParagraphText({ text }: { text: string }) {
@@ -45,7 +46,8 @@ export function GuideArticlePage({ article }: GuideArticlePageProps) {
   const isStoveGuide = article.slug === "komplekt-dymohoda-dlya-pechi";
   const isRouteComparison = article.layout === "route-comparison";
   const isRoofGuide = article.slug === "dymohod-cherez-krovlyu";
-  const usesQuickCalculation = isStoveGuide || isRouteComparison;
+  const isVaskelovoGuide = article.slug === "dymohod-po-fasadu-vaskelovo";
+  const usesQuickCalculation = isStoveGuide || isRouteComparison || isVaskelovoGuide;
   const calculationHref = usesQuickCalculation ? "/bystryy-raschet" : guideConfiguratorHref;
   const calculationClassName = `${styles.primaryButton}${usesQuickCalculation ? ` ${styles.costButton}` : ""}`;
   const related = article.relatedSlugs
@@ -68,7 +70,7 @@ export function GuideArticlePage({ article }: GuideArticlePageProps) {
         <header className={styles.hero}>
           <div className={`${styles.shell} ${styles.heroGrid}${isRouteComparison ? ` ${styles.comparisonHero}` : ""}`}>
             <div className={styles.heroCopy}>
-              {!isRouteComparison ? <p className={styles.eyebrow}>{article.eyebrow}</p> : null}
+              {!isRouteComparison && !isVaskelovoGuide ? <p className={styles.eyebrow}>{article.eyebrow}</p> : null}
               <h1>{article.title}</h1>
               <p className={styles.lead}>{article.summary}</p>
               <div className={styles.meta}>
@@ -98,6 +100,7 @@ export function GuideArticlePage({ article }: GuideArticlePageProps) {
         <div className={`${styles.shell} ${styles.articleGrid}`}>
           <div className={styles.content}>
             {article.intro?.map(paragraph => <p className={styles.introParagraph} key={paragraph}>{paragraph}</p>)}
+            {article.introImages?.length ? <GuideImagePair images={article.introImages} /> : null}
             {isRouteComparison ? <GuideRouteSchemes /> : null}
             {article.quickAnswer ? <section className={styles.quickAnswer} aria-labelledby="quick-answer-title">
               <p>Короткий ответ</p>
@@ -151,6 +154,14 @@ export function GuideArticlePage({ article }: GuideArticlePageProps) {
                 {isRoofGuide && section.id === "ceiling-passage" ? <GuideCeilingPassage /> : null}
                 {isRoofGuide && section.id === "roof-passage" ? <GuideRoofProducts /> : null}
                 {isRoofGuide && section.id === "dunay-cost" ? <GuideDunayCost /> : null}
+                {isVaskelovoGuide && section.id === "stove-connection" ? <GuideVaskelovoPart
+                  slug="sendvich-zaglushka-opornaya" label="Опорная заглушка Ø115/215 мм"
+                  href="/product/sendvich-zaglushka-opornaya-d115-215" /> : null}
+                {isVaskelovoGuide && section.id === "wall-passage" ? <GuideVaskelovoPassage /> : null}
+                {isVaskelovoGuide && section.id === "facade-supports" ? <GuideVaskelovoPart
+                  slug="sendvich-opornaya-ploschadka" label="Опорная площадка Ø115/215 мм"
+                  href="/product/sendvich-opornaya-ploschadka-d115-215" /> : null}
+                {isVaskelovoGuide && section.id === "vaskelovo-cost" ? <GuideVaskelovoCost /> : null}
                 {section.images?.length ? <GuideImagePair images={section.images} /> : null}
                 {section.afterMediaParagraphs?.map(paragraph => <p key={paragraph}><GuideParagraphText text={paragraph} /></p>)}
                 {section.links?.length ? <div className={styles.sectionLinks}>
@@ -170,7 +181,7 @@ export function GuideArticlePage({ article }: GuideArticlePageProps) {
               </section>
             ))}
 
-            {isRouteComparison ? <GuideRouteActions /> : null}
+            {isRouteComparison || isVaskelovoGuide ? <GuideRouteActions /> : null}
 
             {article.estimateExample ? <GuideEstimateExample example={article.estimateExample} /> : null}
 

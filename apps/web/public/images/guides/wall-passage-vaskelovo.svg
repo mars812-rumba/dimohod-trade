@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="750" viewBox="0 0 1000 750"><defs><pattern id="fill" width="14" height="14" patternUnits="userSpaceOnUse"><rect width="14" height="14" fill="#ffe3a0"/><path d="M0 14L14 0" stroke="#cfad67"/></pattern></defs><rect width="100%" height="100%" fill="#faf9f5"/>
+<text font-family="DejaVu Sans" font-size="34" x="40" y="52" fill="#193945">Как дымоход проходит через стену</text>
+<text font-family="DejaVu Sans" font-size="22" x="50" y="112" fill="#193945">КОМНАТА</text>
+<text font-family="DejaVu Sans" font-size="22" x="389" y="112" fill="#193945">СТЕНА</text>
+<text font-family="DejaVu Sans" font-size="22" x="760" y="112" fill="#193945">ФАСАД</text>
+<rect x="340" y="139" width="190" height="84" fill="#dfc5a5" stroke="#344e57" stroke-width="2"/>
+<rect x="340" y="416" width="190" height="84" fill="#dfc5a5" stroke="#344e57" stroke-width="2"/>
+<rect x="316" y="160" width="24" height="320" fill="#c8c6bc" stroke="#344e57" stroke-width="2"/>
+<rect x="316" y="224" width="214" height="192" fill="url(#fill)" stroke="#344e57" stroke-width="2"/>
+<rect x="316" y="221" width="214" height="5" fill="#869fa9" stroke="#344e57" stroke-width="2"/>
+<rect x="316" y="414" width="214" height="5" fill="#869fa9" stroke="#344e57" stroke-width="2"/>
+<rect x="308" y="190" width="8" height="260" fill="#869fa9" stroke="#344e57" stroke-width="2"/>
+<rect x="530" y="190" width="8" height="260" fill="#869fa9" stroke="#344e57" stroke-width="2"/>
+<rect x="50" y="296" width="150" height="48" fill="white" stroke="#344e57" stroke-width="2"/>
+<path d="M200 274 H754 V146 H846 V446 H754 V366 H200 Z" fill="#bcd6dc" stroke="#344e57" stroke-width="2"/>
+<path d="M200 296 H776 V146 H824 V428 H776 V344 H200 Z" fill="white" stroke="#344e57" stroke-width="2"/>
+<rect x="197" y="274" width="7" height="22" fill="#db8150" stroke="#344e57" stroke-width="2"/>
+<rect x="197" y="344" width="7" height="22" fill="#db8150" stroke="#344e57" stroke-width="2"/>
+<rect x="790" y="446" width="20" height="22" fill="#869fa9" stroke="#344e57" stroke-width="2"/>
+<path d="M80 320 H800 V182 M788 198 L800 182 L812 198" fill="none" stroke="#db602d" stroke-width="5"/>
+<text font-family="DejaVu Sans" font-size="22" x="52" y="272" fill="#193945">От печи</text>
+<text font-family="DejaVu Sans" font-size="19" x="693" y="501" fill="#193945">Отвод конденсата</text>
+<circle cx="200" cy="282" r="16" fill="#173d4b"/>
+<text font-family="DejaVu Sans" font-size="21" x="193" y="289" fill="white">1</text>
+<circle cx="60" cy="554" r="16" fill="#173d4b"/>
+<text font-family="DejaVu Sans" font-size="21" x="53" y="561" fill="white">1</text>
+<text font-family="DejaVu Sans" font-size="22" x="88" y="561" fill="#193945">Опорная заглушка</text>
+<circle cx="328" cy="470" r="16" fill="#173d4b"/>
+<text font-family="DejaVu Sans" font-size="21" x="321" y="477" fill="white">2</text>
+<circle cx="60" cy="598" r="16" fill="#173d4b"/>
+<text font-family="DejaVu Sans" font-size="21" x="53" y="605" fill="white">2</text>
+<text font-family="DejaVu Sans" font-size="22" x="88" y="605" fill="#193945">Защитная плита</text>
+<circle cx="312" cy="201" r="16" fill="#173d4b"/>
+<text font-family="DejaVu Sans" font-size="21" x="305" y="208" fill="white">3</text>
+<circle cx="60" cy="642" r="16" fill="#173d4b"/>
+<text font-family="DejaVu Sans" font-size="21" x="53" y="649" fill="white">3</text>
+<text font-family="DejaVu Sans" font-size="22" x="88" y="649" fill="#193945">Фланцы с двух сторон</text>
+<circle cx="430" cy="222" r="16" fill="#173d4b"/>
+<text font-family="DejaVu Sans" font-size="21" x="423" y="229" fill="white">4</text>
+<circle cx="60" cy="686" r="16" fill="#173d4b"/>
+<text font-family="DejaVu Sans" font-size="21" x="53" y="693" fill="white">4</text>
+<text font-family="DejaVu Sans" font-size="22" x="88" y="693" fill="#193945">Проходной стакан</text>
+<circle cx="384" cy="392" r="16" fill="#173d4b"/>
+<text font-family="DejaVu Sans" font-size="21" x="377" y="399" fill="white">5</text>
+<circle cx="535" cy="554" r="16" fill="#173d4b"/>
+<text font-family="DejaVu Sans" font-size="21" x="528" y="561" fill="white">5</text>
+<text font-family="DejaVu Sans" font-size="22" x="563" y="561" fill="#193945">Изоляция узла</text>
+<circle cx="630" cy="355" r="16" fill="#173d4b"/>
+<text font-family="DejaVu Sans" font-size="21" x="623" y="362" fill="white">6</text>
+<circle cx="535" cy="598" r="16" fill="#173d4b"/>
+<text font-family="DejaVu Sans" font-size="21" x="528" y="605" fill="white">6</text>
+<text font-family="DejaVu Sans" font-size="22" x="563" y="605" fill="#193945">Сэндвич-труба</text>
+<circle cx="838" cy="360" r="16" fill="#173d4b"/>
+<text font-family="DejaVu Sans" font-size="21" x="831" y="367" fill="white">7</text>
+<circle cx="535" cy="642" r="16" fill="#173d4b"/>
+<text font-family="DejaVu Sans" font-size="21" x="528" y="649" fill="white">7</text>
+<text font-family="DejaVu Sans" font-size="22" x="563" y="649" fill="#193945">Наружный тройник</text>
+<circle cx="534" cy="201" r="16" fill="#173d4b"/>
+<text font-family="DejaVu Sans" font-size="21" x="527" y="208" fill="white">3</text>
+<text font-family="DejaVu Sans" font-size="19" x="523" y="694" fill="#193945">Разрез условный, без размеров</text>
+</svg>
