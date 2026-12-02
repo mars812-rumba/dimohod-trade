@@ -16,7 +16,8 @@ test("Vaskelovo keeps all six supplied photos and uses the exterior for its cove
   assert.equal(vaskelovoPhotos.length, 6);
   assert.equal(article.image, vaskelovoPhotos[3].src);
   assert.equal(article.cardImage.src, article.image);
-  const displayed = [...article.introImages, ...article.sections.flatMap(section => section.images ?? [])];
+  const displayed = [{ src: article.image }, ...article.introImages, ...article.sections.flatMap(section => section.images ?? [])];
+  assert.equal(new Set(displayed.map(image => image.src)).size, displayed.length, "the cover must not repeat in the article body");
   assert.deepEqual(new Set(displayed.map(image => image.src)), new Set(vaskelovoPhotos.map(image => image.src)));
   for (const photo of displayed) {
     const bytes = readFileSync(new URL(`../public${photo.src}`, import.meta.url));
