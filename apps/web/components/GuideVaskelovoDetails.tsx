@@ -1,32 +1,37 @@
 import Image from "next/image";
 import Link from "next/link";
+import { ArrowRight } from "lucide-react";
 import { unstable_cache } from "next/cache";
 import { getProduct } from "@/lib/api";
 import { roofGuideImage } from "@/lib/roofGuideMedia";
 import { vaskelovoCost } from "@/lib/vaskelovoGuide";
 import styles from "./GuideRoofDetails.module.css";
 import costStyles from "./GuideProjectCosts.module.css";
+import partStyles from "./GuideVaskelovoDetails.module.css";
 
 const getThumbnail = unstable_cache(async (slug: string) => {
   const product = await getProduct(slug);
   return roofGuideImage(product);
 }, ["vaskelovo-catalogue-thumbnails-v1"], { revalidate: 300, tags: ["vaskelovo-catalogue-thumbnails"] });
 
-export async function GuideVaskelovoPart({ slug, label, href }: { slug: string; label: string; href: string }) {
+export async function GuideVaskelovoPart({ slug, label, href, description }: {
+  slug: string; label: string; href: string; description: string;
+}) {
   const media = await getThumbnail(slug).catch(() => null);
   const base = process.env.NEXT_BASE_PATH ?? "";
-  return <div className={styles.roofParts}>
-    <Link href={href}>
+  return <Link className={`${partStyles.part}${media ? "" : ` ${partStyles.withoutImage}`}`} href={href}>
       {media ? <Image
         src={media.url.startsWith("/") ? `${base}${media.url}` : media.url}
-        alt={label}
+        alt=""
         width={media.width ?? 800} height={media.height ?? 1200}
-        sizes="(max-width: 560px) 140px, 220px"
+        sizes="(max-width: 560px) 80px, 112px"
         unoptimized={!media.url.startsWith("/") || /\.webp(?:\?|$)/i.test(media.url)}
       /> : null}
-      <span>{label} →</span>
-    </Link>
-  </div>;
+      <span className={partStyles.copy}>
+        <span className={partStyles.title}>{label} <ArrowRight size={16} aria-hidden /></span>
+        <span className={partStyles.description}>{description}</span>
+      </span>
+  </Link>;
 }
 
 export function GuideVaskelovoPassage() {

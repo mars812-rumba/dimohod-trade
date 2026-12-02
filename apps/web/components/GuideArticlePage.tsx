@@ -156,10 +156,12 @@ export function GuideArticlePage({ article }: GuideArticlePageProps) {
                 {isRoofGuide && section.id === "dunay-cost" ? <GuideDunayCost /> : null}
                 {isVaskelovoGuide && section.id === "stove-connection" ? <GuideVaskelovoPart
                   slug="sendvich-zaglushka-opornaya" label="Опорная заглушка Ø115/215 мм"
+                  description="Используется для перехода с одноконтурной трубы на сэндвич."
                   href="/product/sendvich-zaglushka-opornaya-d115-215" /> : null}
                 {isVaskelovoGuide && section.id === "wall-passage" ? <GuideVaskelovoPassage /> : null}
                 {isVaskelovoGuide && section.id === "facade-supports" ? <GuideVaskelovoPart
                   slug="sendvich-opornaya-ploschadka" label="Опорная площадка Ø115/215 мм"
+                  description="Служит опорой для дымохода. В этом доме установлена на верхней консоли."
                   href="/product/sendvich-opornaya-ploschadka-d115-215" /> : null}
                 {isVaskelovoGuide && section.id === "vaskelovo-cost" ? <GuideVaskelovoCost /> : null}
                 {section.images?.length ? <GuideImagePair images={section.images} /> : null}
