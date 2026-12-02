@@ -36,3 +36,16 @@ export function isQuickEstimateLead(value: unknown): value is QuickEstimateLead 
     && quickEstimateContact(lead.customer.contact, lead.customer.contactMethod)?.method === lead.customer.contactMethod
     && typeof lead.callbackRequested === "boolean";
 }
+
+export async function requestQuickEstimateCallback(api: string, lead: QuickEstimateLead, signal?: AbortSignal): Promise<void> {
+  const response = await fetch(`${api}/api/v1/leads/${lead.id}/callback`, {
+    method: "POST",
+    cache: "no-store",
+    headers: { "X-Lead-Callback-Token": lead.callbackToken },
+    signal,
+  });
+  const payload = await response.json().catch(() => null);
+  if (!response.ok || payload?.id !== lead.id || payload?.status !== "callback_requested") {
+    throw new Error("Не удалось отправить запрос менеджеру. Попробуйте ещё раз или напишите в MAX.");
+  }
+}

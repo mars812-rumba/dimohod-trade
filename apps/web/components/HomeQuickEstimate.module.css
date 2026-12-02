@@ -397,6 +397,20 @@
 .offerConfirmation > svg { flex-shrink: 0; color: #bfe9cf; }
 .offerConfirmation strong { font-size: 19px; }
 .offerConfirmation p { margin: 8px 0 0; color: #d7e7ec; font-size: 15px; line-height: 1.6; }
+.managerActions { margin-top: 24px; }
+.managerPrompt { margin: 0 0 14px; color: #fff; font-size: 18px; line-height: 1.45; font-weight: 700; }
+.managerActionsGrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.managerActionsGrid .offerButton, .managerMax { min-height: 56px; margin: 0; padding: 14px 12px; font-size: 16px; }
+.managerActionsGrid .offerButton:disabled { cursor: default; opacity: .7; }
+.managerMax { display: flex; justify-content: center; align-items: center; gap: 10px; border: 1px solid #fff; border-radius: 8px; background: #fff; color: #173d4c; font-weight: 800; line-height: 1.35; text-align: center; text-decoration: none; }
+.managerMax img { flex-shrink: 0; }
+.managerMax:hover { background: #e4f0f3; }
+.managerMax:focus-visible { outline: 3px solid #ffd1a5; outline-offset: 4px; }
+.managerFeedback { margin: 16px 0 0; color: #ffd1a5; font-size: 16px; line-height: 1.5; }
+.maxCopyFallback label { display: grid; gap: 8px; margin-top: 12px; color: #d7e7ec; font-size: 14px; }
+.maxCopyFallback textarea { box-sizing: border-box; width: 100%; min-height: 170px; padding: 12px; border: 1px solid #9abac4; border-radius: 8px; background: #fff; color: #173d4c; font: inherit; font-size: 16px; line-height: 1.5; resize: vertical; }
+.maxCopyFallback textarea:focus-visible { outline: 3px solid #ffd1a5; outline-offset: 3px; }
+@media (max-width: 480px) { .managerActionsGrid { grid-template-columns: minmax(0, 1fr); } }
 .offerForm { margin-top: 28px; scroll-margin-top: 110px; }
 .offerForm > h4 { margin: 0; font-size: 24px; line-height: 1.25; }
 .offerForm > p { color: #52656c; line-height: 1.6; }

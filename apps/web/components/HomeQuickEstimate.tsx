@@ -261,10 +261,7 @@ export function HomeQuickEstimate({
   const [matches, setMatches] = useState<Record<string, CatalogEstimateMatch>>({});
   const [matchStatus, setMatchStatus] = useState<MatchStatus>("idle");
   const [lead, setLead] = useState<QuickEstimateLead | null>(null);
-  const leadSubmitted = Boolean(lead?.callbackRequested);
   const leadCustomer = lead?.customer ?? null;
-  const [callbackStatus, setCallbackStatus] = useState<"idle" | "sending" | "error">("idle");
-  const [callbackError, setCallbackError] = useState("");
   const [pdfStatus, setPdfStatus] = useState<"idle" | "generating" | "error">("idle");
   const availableHeaterChoices = fixedEquipmentType
     ? heaterChoices.filter((choice) => choice.id === fixedEquipmentType)
@@ -469,8 +466,6 @@ export function HomeQuickEstimate({
     }
     if (step !== 4) {
       setLead(null);
-      setCallbackStatus("idle");
-      setCallbackError("");
     }
   }, [step]);
 
@@ -515,8 +510,6 @@ export function HomeQuickEstimate({
     setMatches({});
     setMatchStatus("idle");
     setLead(null);
-    setCallbackStatus("idle");
-    setCallbackError("");
     setPdfStatus("idle");
   }
 
@@ -550,29 +543,6 @@ export function HomeQuickEstimate({
       trackSolutionsCalculator("result", { scenario: answers?.objectType ?? "quick", source: leadSource });
     }
   }, [step, matchStatus, lead, estimate, calculation, answers?.objectType, leadSource]);
-
-  async function requestCallback() {
-    if (!lead || lead.callbackRequested || callbackStatus === "sending") return;
-    setCallbackStatus("sending");
-    setCallbackError("");
-    try {
-      const response = await fetch(`${assetBasePath}/api/v1/leads/${lead.id}/callback`, {
-        method: "POST",
-        headers: { "X-Lead-Callback-Token": lead.callbackToken },
-      });
-      const payload = await response.json().catch(() => null);
-      if (!response.ok || payload?.status !== "callback_requested") {
-        throw new Error("Не удалось отправить запрос. Попробуйте ещё раз.");
-      }
-      // Ignore completion if the visitor has already started a different calculation.
-      setLead(current => current?.id === lead.id ? { ...current, callbackRequested: true } : current);
-      setCallbackStatus("idle");
-      trackSolutionsCalculator("submit", { source: leadSource });
-    } catch (error) {
-      setCallbackStatus("error");
-      setCallbackError(error instanceof Error ? error.message : "Не удалось отправить запрос.");
-    }
-  }
 
   return (
     <section className={`${styles.section}${fixedObjectType ? ` ${styles.scenarioSection}` : ""}`} id="quick-estimate" aria-labelledby="quick-estimate-title">
@@ -752,14 +722,6 @@ export function HomeQuickEstimate({
                     trackSolutionsCalculator("submit", { source: leadSource });
                   }} />
                 {answers ? <div className={styles.assumptions}><strong>Что приняли в расчёте</strong><ul>{quickEstimateAssumptions(answers).map((item) => <li key={item}>{item}</li>)}</ul></div> : null}
-                {lead && !lead.priceLock && !leadSubmitted ? <div className={styles.reviewRequest}>
-                  <button className={styles.reviewButton} disabled={callbackStatus === "sending"} onClick={requestCallback} type="button">
-                    {callbackStatus === "sending" ? "Отправляем запрос…" : "Связаться со мной"}
-                  </button>
-                  <p>Менеджер свяжется с вами, уточнит детали и поможет оформить заказ. Контакт и расчёт уже сохранены.</p>
-                  {callbackStatus === "error" ? <p className={styles.formError} role="alert">{callbackError}</p> : null}
-                </div> : null}
-
                 <p className={styles.precisionNotice}><strong>Это предварительный расчёт.</strong> Менеджер проверит размеры, совместимость и позиции без цены перед заказом.</p>
                 <section className={styles.received} aria-labelledby="quick-estimate-received-title">
                   <div>

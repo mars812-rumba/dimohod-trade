@@ -8,6 +8,7 @@ import type { QuickEstimateLead } from "@/lib/quickEstimateLead";
 import { formatOfferRub, offerCountdown, offerDate, offerState } from "@/lib/quickEstimateOffer";
 import type { useQuickEstimateOffer } from "./useQuickEstimateOffer";
 import { QuickEstimateContactForm } from "./QuickEstimateContactForm";
+import { QuickEstimateManagerActions } from "./QuickEstimateManagerActions";
 import styles from "./HomeQuickEstimate.module.css";
 
 export function QuickEstimatePricePanel({ estimate, pricing, lead, source, api, catalogLoading, onSubmitted }: {
@@ -84,15 +85,18 @@ export function QuickEstimatePricePanel({ estimate, pricing, lead, source, api, 
         {state === "expired" || state === "hold_expired" ? <p className={styles.offerTerms} role="status">{state === "expired" ? "Время предложения истекло. Расчёт доступен по обычной цене." : "Срок закрепления цены истёк. Актуальную стоимость подтвердит менеджер."}</p> : null}
         {estimate.unpricedLineCount ? <p className={styles.offerTerms}>Без цены: {estimate.unpricedLineCount} поз. Менеджер уточнит полную стоимость. Скидка на весь комплект пока не рассчитана.</p> : null}
         {pricing.error ? <div className={styles.offerTerms} role="status"><p>{pricing.error}</p><button className={styles.offerRetry} onClick={pricing.retry} type="button">Повторить проверку цены</button></div> : null}
-        {!checking && !lead?.callbackRequested ? <button className={styles.offerButton} aria-controls={`${id}-form`} aria-expanded={opened} onClick={openContact} type="button">{label}<ArrowRight aria-hidden size={20} /></button> : null}
         {lead?.callbackRequested ? <p className={styles.offerTerms} role="status">Заявка сохранена. Менеджер свяжется с вами по указанному номеру.</p> : null}
       </>}
+      <QuickEstimateManagerActions estimate={checking ? null : estimate} lead={lead} api={api} disabled={checking && !lead}
+        contactFormId={`${id}-form`} contactOpened={opened}
+        onRequestContact={openContact} onCallbackRequested={onSubmitted} />
     </div>
-    {opened && !locked && (active || (!lead?.priceLock && !lead?.callbackRequested)) ? <div ref={form} id={`${id}-form`} className={styles.offerForm}>
-      <h4>{active ? "Закрепить цену на 24 часа" : "Обсудить расчёт"}</h4>
-      <p>{active ? "Укажите, куда менеджеру позвонить или написать. Имя не требуется." : "Укажите номер телефона. Менеджер проверит комплект и уточнит стоимость."}</p>
+    {opened && (active || !lead) ? <div ref={form} id={`${id}-form`} className={styles.offerForm}>
+      <h4>{active ? "Закрепить цену на 24 часа" : "Позвать менеджера"}</h4>
+      <p>{locked ? "Укажите номер, на который закрепили цену. Используем сохранённую заявку для связи с менеджером." : active ? "Укажите, куда менеджеру позвонить или написать. Имя не требуется." : "Укажите номер телефона. Менеджер проверит комплект и уточнит стоимость."}</p>
       <QuickEstimateContactForm estimate={estimate} source={source} apiBaseUrl={api} disabled={false}
-        offerId={active ? offer?.id : undefined} requestReview={!active} onSubmitted={receipt => {
+        offerId={active || locked ? offer?.id : undefined} requestReview={!active && !locked}
+        submitLabel={locked ? "Позвать менеджера" : undefined} onSubmitted={receipt => {
           if (receipt.priceLock) pricing.reserved(receipt.priceLock);
           setOpened(false);
           onSubmitted(receipt);

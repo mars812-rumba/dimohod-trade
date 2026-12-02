@@ -63,12 +63,12 @@ test("the full result precedes the optional price reservation and retains legacy
   assert.doesNotMatch(component, /!lead && estimate && calculation \? <QuickEstimateContactForm/);
   assert.match(component, /<QuickEstimatePricePanel/);
   assert.ok(component.indexOf("pricedEstimate.lines.map") < component.indexOf("<QuickEstimatePricePanel"));
-  assert.match(component, /X-Lead-Callback-Token/);
   assert.match(component, /Скачать смету PDF/);
   assert.match(component, /customer: leadCustomer \?\? undefined/);
   const panel = readFileSync(new URL("../components/QuickEstimatePricePanel.tsx", import.meta.url), "utf8");
   assert.match(panel, /Закрепить цену со скидкой/);
   assert.match(panel, /<QuickEstimateContactForm/);
+  assert.match(panel, /<QuickEstimateManagerActions/);
 });
 
 test("public SVG reuses the professional renderer", () => {

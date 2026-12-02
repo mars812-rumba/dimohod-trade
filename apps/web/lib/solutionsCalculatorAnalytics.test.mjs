@@ -110,13 +110,19 @@ test("component wiring guards success and keeps existing business goals", () => 
 });
 
 test("only an accepted callback request counts as submit in both calculators", () => {
-  for (const path of ["../components/HomeQuickEstimate.tsx", "../components/EstimateCallbackRequest.tsx"]) {
+  for (const path of ["../components/EstimateCallbackRequest.tsx"]) {
     const source = read(path);
     assert.match(source, /X-Lead-Callback-Token/);
     const guard = source.indexOf('payload?.status !== "callback_requested"');
     assert.ok(guard > 0);
     assert.ok(source.indexOf('trackSolutionsCalculator("submit"') > guard);
   }
+  const manager = read("../components/QuickEstimateManagerActions.tsx");
+  assert.ok(manager.indexOf("onCallbackRequested({") > manager.indexOf("await requestQuickEstimateCallback("));
+  assert.match(read("quickEstimateLead.ts"), /payload\?\.status !== "callback_requested"/);
+  assert.match(read("../components/QuickEstimatePricePanel.tsx"), /onCallbackRequested=\{onSubmitted\}/);
+  const quick = read("../components/HomeQuickEstimate.tsx");
+  assert.match(quick, /onSubmitted=\{receipt => \{\s*setLead\(receipt\);\s*trackSolutionsCalculator\("submit"/);
   const full = read("../components/ChimneyConfigurator.tsx");
   assert.match(full, /<EstimateCallbackRequest/);
   assert.match(full, /callbackRequested: true/);

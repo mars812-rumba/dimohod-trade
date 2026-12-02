@@ -9,7 +9,8 @@ import { PersonalDataConsent } from "./PersonalDataConsent";
 import { PhoneContactFields } from "./PhoneContactFields";
 import styles from "./HomeQuickEstimate.module.css";
 
-export function QuickEstimateContactForm({ estimate, source, apiBaseUrl, disabled, onSubmitted, offerId, requestReview = false }: {
+export function QuickEstimateContactForm({ estimate, source, apiBaseUrl, disabled, onSubmitted, offerId, requestReview = false, submitLabel }: {
+  submitLabel?: string;
   offerId?: string;
   requestReview?: boolean;
   estimate: ChimneyEstimate;
@@ -83,8 +84,8 @@ export function QuickEstimateContactForm({ estimate, source, apiBaseUrl, disable
     <PersonalDataConsent />
     {status === "error" ? <p className={styles.formError} id={errorId} role="alert">{message}</p> : null}
     <button className={styles.gateButton} disabled={disabled || status === "sending"} type="submit">
-      {status === "sending" ? "Сохраняем заявку…" : offerId ? "Закрепить цену со скидкой" : requestReview ? "Отправить расчёт менеджеру" : "Сохранить расчёт"}<ArrowRight aria-hidden size={18} />
+      {status === "sending" ? "Сохраняем заявку…" : submitLabel ?? (offerId ? "Закрепить цену со скидкой" : requestReview ? "Отправить расчёт менеджеру" : "Сохранить расчёт")}<ArrowRight aria-hidden size={18} />
     </button>
-    <small>{offerId ? "Сохраним цену со скидкой на 24 часа для этого состава. Менеджер свяжется с вами для оформления заказа." : requestReview ? "Менеджер свяжется с вами, уточнит позиции без цены и поможет оформить заказ." : "Контакт и расчёт сохранятся. Для обсуждения заказа нажмите «Связаться со мной»."}</small>
+    <small>{offerId ? submitLabel ? "Используем сохранённую заявку. Срок закрепления цены не изменится." : "Сохраним цену со скидкой на 24 часа для этого состава. Менеджер свяжется с вами для оформления заказа." : requestReview ? "Менеджер свяжется с вами, проверит комплект и поможет оформить заказ." : "Контакт и расчёт сохранятся. Для обсуждения заказа нажмите «Позвать менеджера»."}</small>
   </form>;
 }
