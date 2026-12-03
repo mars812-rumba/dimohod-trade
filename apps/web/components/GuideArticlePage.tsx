@@ -22,7 +22,7 @@ import { GuideStoveActions } from "./GuideStoveActions";
 import { LeadForm } from "./LeadForm";
 import { GuideImagePair, GuideRouteActions, GuideRoutePrices, GuideRouteSchemes } from "./GuideRouteComparison";
 import { GuideCeilingPassage, GuideDunayCost, GuideRoofProducts, GuideStoveStart } from "./GuideRoofDetails";
-import { GuideVaskelovoCost, GuideVaskelovoPart, GuideVaskelovoPassage } from "./GuideVaskelovoDetails";
+import { GuideChimneyHeight, GuideVaskelovoCost, GuideVaskelovoPart, GuideVaskelovoPassage } from "./GuideVaskelovoDetails";
 
 // Editorial links are stored as text, never as executable HTML.
 function GuideParagraphText({ text }: { text: string }) {
@@ -164,6 +164,7 @@ export function GuideArticlePage({ article }: GuideArticlePageProps) {
                   description="Служит опорой для дымохода. В этом доме установлена на верхней консоли."
                   href="/product/sendvich-opornaya-ploschadka-d115-215" /> : null}
                 {isVaskelovoGuide && section.id === "vaskelovo-cost" ? <GuideVaskelovoCost /> : null}
+                {isVaskelovoGuide && section.id === "chimney-height" ? <GuideChimneyHeight /> : null}
                 {section.images?.length ? <GuideImagePair images={section.images} /> : null}
                 {section.afterMediaParagraphs?.map(paragraph => <p key={paragraph}><GuideParagraphText text={paragraph} /></p>)}
                 {section.links?.length ? <div className={styles.sectionLinks}>

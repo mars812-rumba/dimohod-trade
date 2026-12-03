@@ -46,6 +46,18 @@ export function GuideVaskelovoPassage() {
   </figure>;
 }
 
+export function GuideChimneyHeight() {
+  const base = process.env.NEXT_BASE_PATH ?? "";
+  return <figure className={styles.diagram}>
+    <a href={`${base}/images/guides/chimney-height-ridge.svg`} target="_blank" rel="noopener noreferrer">
+      <Image src={`${base}/images/guides/chimney-height-ridge.svg`} width={1000} height={660} unoptimized
+        alt="Три положения печного дымохода относительно конька: до 1,5 м — минимум на 0,5 м выше конька; от 1,5 до 3 м — не ниже конька; дальше 3 м — не ниже линии 10 градусов вниз от конька" />
+      <span>Увеличить схему →</span>
+    </a>
+    <figcaption>Минимальный уровень устья относительно конька. Расстояния измеряют по горизонтали. Условия применения — в тексте раздела.</figcaption>
+  </figure>;
+}
+
 export function GuideVaskelovoCost() {
   const money = (value: number) => `${new Intl.NumberFormat("ru-RU").format(value)} ₽`;
   const rows = [

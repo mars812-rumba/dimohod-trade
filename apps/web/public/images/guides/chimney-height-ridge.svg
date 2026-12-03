@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="660" viewBox="0 0 1000 660" role="img" aria-labelledby="title desc">
+  <title id="title">Высота печного дымохода относительно конька</title>
+  <desc id="desc">Три примера на скатной крыше. До 1,5 м от конька устье выше него минимум на 0,5 м; от 1,5 до 3 м — не ниже конька; дальше 3 м — не ниже линии 10 градусов вниз от горизонтали. Размеры по горизонтали. Условная схема по пункту 5.10 СП 7.13130.2013; общая высота и высокие препятствия проверяются отдельно.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 1 1 L 9 5 L 1 9" fill="none" stroke="#435257" stroke-width="1.5"/></marker>
+  </defs>
+  <rect width="1000" height="660" rx="12" fill="#fff"/>
+  <g font-family="Arial, sans-serif" fill="#172f35">
+    <text x="48" y="60" font-size="30" font-weight="700">Высота дымохода над скатной крышей</text>
+    <text x="48" y="99" font-size="21" fill="#435257">СП 7.13130.2013 · п. 5.10 · печное отопление</text>
+
+    <!-- Equal horizontal and vertical scale: 100 units per metre. Ridge at (200, 300). -->
+    <path d="M60 356 L200 300 L940 596 L940 610 L60 610Z" fill="#e8eeee"/>
+    <path d="M60 356 L200 300 L940 596" fill="none" stroke="#354b50" stroke-width="7" stroke-linejoin="round"/>
+    <text x="60" y="412" font-size="24" font-weight="700">Конёк</text>
+    <path d="M143 393 L194 309" fill="none" stroke="#435257" stroke-width="2"/>
+
+    <!-- Distance bands use the chimney axis, not the roof slope. -->
+    <g stroke="#8a9b9e" stroke-width="1.5" stroke-dasharray="5 6">
+      <path d="M200 156 V300 M350 156 V360 M500 156 V420"/>
+      <path d="M760 156 V398.743"/>
+    </g>
+    <g stroke="#435257" stroke-width="2" fill="none">
+      <path d="M205 170 H345 M355 170 H495 M505 170 H935" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+    </g>
+    <text x="275" y="150" text-anchor="middle" font-size="25" font-weight="700">до 1,5 м</text>
+    <text x="425" y="150" text-anchor="middle" font-size="25" font-weight="700">1,5–3 м</text>
+    <text x="720" y="150" text-anchor="middle" font-size="25" font-weight="700">более 3 м</text>
+
+    <!-- Chimneys stop at the mouth, without decorative caps. -->
+    <g fill="#d5e0e2" stroke="#354b50" stroke-width="3">
+      <path d="M286 334.4 V250 H314 V345.6Z"/>
+      <path d="M426 390.4 V300 H454 V401.6Z"/>
+      <path d="M746 518.4 V398.743 H774 V529.6Z"/>
+    </g>
+    <g fill="none" stroke="#b03c19" stroke-width="3" stroke-dasharray="8 7">
+      <path d="M200 300 H940"/>
+      <path d="M250 250 H325"/>
+      <!-- tan(10 degrees) = 0.1763269807; (940-200) * tan(10) = 130.482. -->
+      <path id="ten-degree-line" d="M200 300 L940 430.482"/>
+    </g>
+    <g stroke="#b03c19" stroke-width="5"><path d="M281 250 H319 M421 300 H459 M741 398.743 H779"/></g>
+    <path d="M260 255 V295" fill="none" stroke="#435257" stroke-width="2" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+    <text x="115" y="273" font-size="26" font-weight="700" fill="#a03618">≥ 0,5 м</text>
+    <path d="M330 300 A130 130 0 0 1 328.025 322.574" fill="none" stroke="#b03c19" stroke-width="3"/>
+    <text x="348" y="347" font-size="29" font-weight="700" fill="#a03618">10°</text>
+    <text x="790" y="285" font-size="22" fill="#435257">Уровень конька</text>
+
+    <g fill="#a03618">
+      <circle cx="300" cy="218" r="20"/><circle cx="440" cy="268" r="20"/><circle cx="760" cy="366" r="20"/>
+    </g>
+    <g fill="#fff" font-size="24" font-weight="700" text-anchor="middle">
+      <text x="300" y="226">1</text><text x="440" y="276">2</text><text x="760" y="374">3</text>
+    </g>
+    <path d="M48 635 H82" stroke="#b03c19" stroke-width="3" stroke-dasharray="8 7"/>
+    <text x="96" y="642" font-size="21" fill="#435257">Минимальный уровень устья · условия применения — в статье</text>
+  </g>
+</svg>

@@ -34,3 +34,19 @@ test("the object case and the existing route comparison link to each other", () 
   assert.ok(comparison.sections.some(section => section.links?.some(link => link.href === `/guides/${article.slug}`)));
   assert.ok(article.sections.some(section => section.links?.some(link => link.href === `/guides/${comparison.slug}`)));
 });
+
+test("the height diagram draws its ten-degree limit at ten degrees", () => {
+  const svg = readFileSync(new URL("../public/images/guides/chimney-height-ridge.svg", import.meta.url), "utf8");
+  const line = svg.match(/id="ten-degree-line" d="M([\d.]+) ([\d.]+) L([\d.]+) ([\d.]+)"/);
+  assert.ok(line, "the limit must be a measurable line, not just a label");
+  const [, x1, y1, x2, y2] = line.map(Number);
+  const degrees = Math.atan2(y2 - y1, x2 - x1) * 180 / Math.PI;
+  assert.ok(Math.abs(degrees - 10) < 0.001, `actual angle: ${degrees}`);
+});
+
+test("the new height guidance identifies its exact normative requirement and current amendment", () => {
+  const article = guideArticleBySlug["dymohod-po-fasadu-vaskelovo"];
+  assert.ok(article.sections.some(section => section.id === "chimney-height"));
+  assert.ok(article.sources.some(source => new URL(source.href).pathname === "/rntd/paragraph/358391"));
+  assert.ok(article.sources.some(source => new URL(source.href).hostname === "protect.gost.ru"));
+});
