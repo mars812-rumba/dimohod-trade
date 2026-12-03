@@ -64,7 +64,7 @@ export function QuickEstimateManagerActions({ estimate, lead, api, disabled, con
       <button className={styles.offerButton} type="button" onClick={inviteManager}
         aria-controls={!lead ? contactFormId : undefined} aria-expanded={!lead ? contactOpened : undefined}
         disabled={disabled || status === "sending" || status === "sent"} aria-busy={status === "sending"}>
-        <Phone aria-hidden size={20} />{status === "sending" ? "Отправляем запрос…" : status === "sent" ? "Запрос отправлен" : "Позвать менеджера"}
+        <Phone aria-hidden size={20} />{status === "sending" ? "Отправляем запрос…" : status === "sent" ? "Запрос отправлен" : "Связаться со специалистом"}
       </button>
       <a className={styles.managerMax} href={maxContactUrl} target="_blank" rel="noopener noreferrer"
         onClick={() => { void copyForMax(); }}

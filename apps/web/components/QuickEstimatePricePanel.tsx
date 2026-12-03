@@ -92,11 +92,11 @@ export function QuickEstimatePricePanel({ estimate, pricing, lead, source, api, 
         onRequestContact={openContact} onCallbackRequested={onSubmitted} />
     </div>
     {opened && (active || !lead) ? <div ref={form} id={`${id}-form`} className={styles.offerForm}>
-      <h4>{active ? "Закрепить цену на 24 часа" : "Позвать менеджера"}</h4>
+      <h4>{active ? "Закрепить цену на 24 часа" : "Связаться со специалистом"}</h4>
       <p>{locked ? "Укажите номер, на который закрепили цену. Используем сохранённую заявку для связи с менеджером." : active ? "Укажите, куда менеджеру позвонить или написать. Имя не требуется." : "Укажите номер телефона. Менеджер проверит комплект и уточнит стоимость."}</p>
       <QuickEstimateContactForm estimate={estimate} source={source} apiBaseUrl={api} disabled={false}
         offerId={active || locked ? offer?.id : undefined} requestReview={!active && !locked}
-        submitLabel={locked ? "Позвать менеджера" : undefined} onSubmitted={receipt => {
+        submitLabel={locked ? "Связаться со специалистом" : undefined} onSubmitted={receipt => {
           if (receipt.priceLock) pricing.reserved(receipt.priceLock);
           setOpened(false);
           onSubmitted(receipt);
