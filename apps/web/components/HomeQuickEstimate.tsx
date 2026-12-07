@@ -6,6 +6,7 @@ import { trackSolutionsCalculator, resetSolutionsCalculatorAnalytics } from "@/l
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   IconArrowRight as ArrowRight,
+  IconChevronDown as ChevronDown,
   IconDownload as Download,
   IconPhotoOff as PhotoOff,
   IconRefresh as Refresh,
@@ -685,20 +686,21 @@ export function HomeQuickEstimate({
             </> : null}
 
             {step === 4 ? <>
-              <div className={styles.heading}>
+              <div className={`${styles.heading} ${styles.resultHeading}`}>
                 <QuestionHeading>Предварительный расчёт готов</QuestionHeading>
-                <p>Схема, состав и стоимость комплекта — ниже. Перед заказом менеджер проверит размеры и совместимость.</p>
               </div>
               {matchStatus === "loading" ? <p className={styles.status} role="status">Подбираем изделия каталога и считаем стоимость…</p> : null}
               {matchStatus === "error" ? <p className={styles.status} role="status">Каталог временно не ответил. Предварительный состав комплекта рассчитан, стоимость уточним после замеров.</p> : null}
               {estimate && pricedEstimate && calculation ? <>
-                {answers && schemeCalculation ? (
-                  <QuickEstimateScheme answers={answers} calculation={schemeCalculation} />
-                ) : null}
-                <details className={styles.bomDetails} open>
+                <QuickEstimatePricePanel key={JSON.stringify(answers)} estimate={pricedEstimate} pricing={pricing}
+                  lead={lead} source={leadSource} api={assetBasePath} catalogLoading={matchStatus === "loading" || matchStatus === "idle"} onSubmitted={receipt => {
+                    setLead(receipt);
+                    trackSolutionsCalculator("submit", { source: leadSource });
+                  }} />
+                <details className={styles.bomDetails}>
                   <summary>
-                    <span>Состав комплекта</span>
-                    <small>{estimate.lines.length} позиций</small>
+                    <span>Посмотреть подробную смету · {pricedEstimate.lines.length} позиций</span>
+                    <ChevronDown aria-hidden size={20} />
                   </summary>
                   <ul className={styles.bom} aria-label="Состав комплекта">
                     {pricedEstimate.lines.map((line) => {
@@ -738,11 +740,9 @@ export function HomeQuickEstimate({
                   </ul>
                 </details>
 
-                <QuickEstimatePricePanel key={JSON.stringify(answers)} estimate={pricedEstimate} pricing={pricing}
-                  lead={lead} source={leadSource} api={assetBasePath} catalogLoading={matchStatus === "loading" || matchStatus === "idle"} onSubmitted={receipt => {
-                    setLead(receipt);
-                    trackSolutionsCalculator("submit", { source: leadSource });
-                  }} />
+                {answers && schemeCalculation ? (
+                  <QuickEstimateScheme answers={answers} calculation={schemeCalculation} />
+                ) : null}
                 {answers ? <div className={styles.assumptions}><strong>Что приняли в расчёте</strong><ul>{quickEstimateAssumptions(answers).map((item) => <li key={item}>{item}</li>)}</ul></div> : null}
                 <p className={styles.precisionNotice}><strong>Это предварительный расчёт.</strong> Менеджер проверит размеры, совместимость и позиции без цены перед заказом.</p>
                 <section className={styles.received} aria-labelledby="quick-estimate-received-title">

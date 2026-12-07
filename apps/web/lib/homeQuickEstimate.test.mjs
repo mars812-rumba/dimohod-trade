@@ -53,7 +53,7 @@ test("quick estimate uses the existing catalog and keeps the public result self-
   assert.doesNotMatch(component, /\/zamery/);
 });
 
-test("the full result precedes the optional price reservation and retains legacy callback support", () => {
+test("the price reservation precedes the collapsed detailed estimate and retains callback support", () => {
   assert.match(component, /pricedEstimate\.lines\.map/);
   assert.match(component, /Цена по запросу/);
   assert.match(component, /primary_image/);
@@ -62,7 +62,9 @@ test("the full result precedes the optional price reservation and retains legacy
   assert.match(component, /estimate && pricedEstimate && calculation \? <>/);
   assert.doesNotMatch(component, /!lead && estimate && calculation \? <QuickEstimateContactForm/);
   assert.match(component, /<QuickEstimatePricePanel/);
-  assert.ok(component.indexOf("pricedEstimate.lines.map") < component.indexOf("<QuickEstimatePricePanel"));
+  assert.ok(component.indexOf("<QuickEstimatePricePanel") < component.indexOf("pricedEstimate.lines.map"));
+  assert.match(component, /<details className=\{styles.bomDetails\}>/);
+  assert.match(component, /Посмотреть подробную смету · \{pricedEstimate.lines.length\} позиций/);
   assert.match(component, /Скачать смету PDF/);
   assert.match(component, /customer: leadCustomer \?\? undefined/);
   const panel = readFileSync(new URL("../components/QuickEstimatePricePanel.tsx", import.meta.url), "utf8");

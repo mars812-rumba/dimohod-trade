@@ -69,6 +69,7 @@ export function QuickEstimatePricePanel({ estimate, pricing, lead, source, api, 
       </div>
       {discountVisible && offer ? <p className={styles.offerOriginal}>Без скидки <s>{formatOfferRub(offer.subtotal_rub)}</s></p> : null}
       <strong className={styles.offerTotal}>{catalogLoading ? "Считаем…" : formatOfferRub(total)}</strong>
+      {!catalogLoading && estimate.unpricedLineCount > 0 ? <p className={styles.offerUnpriced} role="status">Без цены: {estimate.unpricedLineCount} поз. Менеджер уточнит полную стоимость. Скидка на весь комплект пока не рассчитана.</p> : null}
       {discountVisible && offer ? <p className={styles.offerSavings}>Экономия — {formatOfferRub(offer.discount_rub)}</p> : null}
       <p className={styles.offerScope}>{estimate.lines.length} позиций · {estimate.totalUnits} изделий. Только комплект изделий, без монтажа и доставки.</p>
       {active ? <>
@@ -83,7 +84,6 @@ export function QuickEstimatePricePanel({ estimate, pricing, lead, source, api, 
       </div> : <>
         {checking ? <p className={styles.offerTerms} role="status">Проверяем цены комплекта…</p> : null}
         {state === "expired" || state === "hold_expired" ? <p className={styles.offerTerms} role="status">{state === "expired" ? "Время предложения истекло. Расчёт доступен по обычной цене." : "Срок закрепления цены истёк. Актуальную стоимость подтвердит менеджер."}</p> : null}
-        {estimate.unpricedLineCount ? <p className={styles.offerTerms}>Без цены: {estimate.unpricedLineCount} поз. Менеджер уточнит полную стоимость. Скидка на весь комплект пока не рассчитана.</p> : null}
         {pricing.error ? <div className={styles.offerTerms} role="status"><p>{pricing.error}</p><button className={styles.offerRetry} onClick={pricing.retry} type="button">Повторить проверку цены</button></div> : null}
         {lead?.callbackRequested ? <p className={styles.offerTerms} role="status">Заявка сохранена. Менеджер свяжется с вами по указанному номеру.</p> : null}
       </>}
