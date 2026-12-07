@@ -15,6 +15,8 @@ import { CatalogVariantFilters } from "@/components/CatalogVariantFilters";
 import { CatalogPipeSelectionHelp } from "@/components/CatalogPipeSelectionHelp";
 import { CatalogSandwichOffers } from "@/components/CatalogSandwichOffers";
 import { CatalogSingleWallOffers } from "@/components/CatalogSingleWallOffers";
+import { CatalogTerminationHelp } from "@/components/CatalogTerminationHelp";
+import { catalogTerminationHelp } from "@/lib/catalogTerminationHelp";
 import { splitSingleWallDescription } from "@/lib/catalogSingleWallOffers";
 import {
   catalogCategoryPath,
@@ -262,6 +264,10 @@ export async function CatalogCategoryView({
   });
   const showSandwichContent = category.slug === "sendvich-truby" && !hasQuery && !seoPage;
   const showSingleWallContent = category.slug === "odnokonturnye-truby" && !seoPage;
+  const terminationHelp = !seoPage ? catalogTerminationHelp(category.slug) : null;
+  const terminationProducts = terminationHelp && hasQuery
+    ? (await getProducts({ category: category.slug, limit: PAGE_SIZE })).items
+    : productResponse.items;
   const description = seoPage?.intro ?? category.description;
   const { intro, remainder: singleWallDescription } = showSingleWallContent
     ? splitSingleWallDescription(description)
@@ -295,7 +301,7 @@ export async function CatalogCategoryView({
               <strong>{productResponse.total}</strong><span>семейств найдено</span>
             </div>
           </div>
-          {intro ? (
+          {terminationHelp ? <CatalogTerminationHelp help={terminationHelp} products={terminationProducts} /> : intro ? (
             <p className="lead catalog-category-description">{intro}</p>
           ) : null}
 
