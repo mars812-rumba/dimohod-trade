@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { chimneyEstimateLeadPayload, type ChimneyEstimate } from "@/lib/chimneyEstimate";
-import { canOfferDiscount, quickOfferIdentity, type QuickPriceOffer } from "@/lib/quickEstimateOffer";
+import { canOfferDiscount, quickOfferCapabilityId, quickOfferIdentity, type QuickPriceOffer } from "@/lib/quickEstimateOffer";
 
 const STORAGE_PREFIX = "dimohod-trade:quick-price-offer:v1:";
 
@@ -28,7 +28,7 @@ export function useQuickEstimateOffer(estimate: ChimneyEstimate | null, ready: b
         // Keep only an anonymous capability in localStorage, never a phone number.
         let id = window.localStorage.getItem(key);
         if (!id || !/^[a-f0-9]{32}$/.test(id)) {
-          id = window.crypto.randomUUID().replaceAll("-", "");
+          id = quickOfferCapabilityId();
           window.localStorage.setItem(key, id);
         }
         const response = await fetch(`${api}/api/v1/quick-estimate-offers`, {

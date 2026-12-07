@@ -6,8 +6,9 @@ const component = readFileSync(new URL("../components/PhoneMockup3D.tsx", import
 const styles = readFileSync(new URL("../components/PhoneMockup3D.module.css", import.meta.url), "utf8");
 const page = readFileSync(new URL("../app/page.tsx", import.meta.url), "utf8");
 
-test("homepage uses the interactive phone instead of the static configurator screenshot", () => {
-  assert.match(page, /<PhoneMockup3D assetBasePath=\{basePath\}/);
+test("homepage embeds the working estimate without restoring the phone demo", () => {
+  assert.match(page, /<HomeQuickEstimate/);
+  assert.doesNotMatch(page, /<PhoneMockup3D/);
   assert.doesNotMatch(page, /configurator-mobile\.webp/);
   assert.doesNotMatch(page, /configurator-desktop\.webp/);
 });

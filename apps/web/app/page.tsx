@@ -4,53 +4,31 @@ import { InstallationTermsSection } from "@/components/InstallationTermsSection"
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { unstable_cache } from "next/cache";
 import {
   IconArrowRight as ArrowRight,
-  IconBoxMultiple as Boxes,
   IconBuildingFactory2 as Factory,
-  IconCheck as Check,
-  IconChevronRight as ChevronRight,
-  IconCircleDot as CircleDot,
   IconCertificate as Certificate,
   IconDownload as Download,
-  IconFileCheck as FileCheck2,
   IconFlame as FlameKindling,
   IconGauge as Gauge,
   IconHome as Home,
-  IconStack3 as Layers3,
-  IconLink as Link2,
   IconMail as Mail,
   IconMapPin as MapPin,
   IconPhone as Phone,
   IconRuler as Ruler,
-  IconSettings as Cog,
-  IconShieldCheck as ShieldCheck,
   IconStar as Star,
   IconTool as Wrench,
   IconTruckDelivery as TruckDelivery,
   IconBolt as Zap,
 } from "@tabler/icons-react";
-import {
-  ArrowRight as LucideArrowRight,
-  Gauge as LucideGauge,
-  Ruler as LucideRuler,
-} from "lucide-react";
-import { CompatibleProductsCarousel } from "../components/CompatibleProductsCarousel";
-import { HomeHeroCarousel } from "../components/HomeHeroCarousel";
 import { HomeWorksShowcase } from "../components/HomeWorksShowcase";
+import { HomeHeroCarousel } from "../components/HomeHeroCarousel";
 import { LeadForm } from "../components/LeadForm";
-import { PhoneMockup3D } from "../components/PhoneMockup3D";
-import { ProductGalleryPreview } from "../components/ProductGalleryPreview";
 import { YANDEX_MAPS_RATING } from "../components/YandexRatingBadge";
-import {
-  getCompatibleProducts,
-  getProductPreview,
-  type CompatibleProduct,
-} from "@/lib/api";
 import { homeDocuments } from "@/lib/homeDocuments";
-import { productSelectionPath } from "@/lib/productUrls";
-import { steelSelectionBadges } from "@/lib/steelSelection";
+import { HomeQuickEstimate } from "@/components/HomeQuickEstimate";
+import { HomeReadyKitRoutes } from "@/components/HomeReadyKitRoutes";
+import { getReadyKits } from "@/lib/readyKits";
 import styles from "./page.module.css";
 
 export const dynamic = "force-dynamic";
@@ -190,30 +168,6 @@ const scenarios = [
   },
 ];
 
-const routeExamples = [
-  {
-    title: "Наружный маршрут через стену",
-    text: "Измерьте расстояние от печи до стены, толщину стены и высоту наружного участка. По ним рассчитаем предварительную схему и состав комплекта.",
-    image: "/images/home/hero-projects/log-house-facade.webp",
-    href: "/guides/dymohod-cherez-stenu",
-    action: "Маршрут и фото",
-  },
-  {
-    title: "Вертикальный маршрут через кровлю",
-    text: "Подготовьте высоты помещений, толщины перекрытий и размеры кровли по подсказкам на странице.",
-    image: "/images/home/hero-projects/roof-chimney.webp",
-    href: "/guides/dymohod-cherez-krovlyu",
-    action: "Маршрут и фото",
-  },
-  {
-    title: "Подключение отопительного котла",
-    text: "Начните с точной модели оборудования и параметров патрубка, затем опишите маршрут дымохода.",
-    image: "/images/home/hero-projects/boiler-room.webp",
-    action: "Подготовить расчёт",
-    href: "/solutions/tverdotoplivny-kotel",
-  },
-];
-
 const faq = scenarioFaqCatalog["/"].items;
 
 const yandexReviews = [
@@ -254,155 +208,11 @@ const yandexReviews = [
   },
 ];
 
-const checks = [
-  "Диаметр патрубка и всех элементов",
-  "Контур для тёплой и холодной зоны",
-  "Марка и толщина стали",
-  "Проход через стену или перекрытие",
-  "Ревизия, конденсатоотвод и крепёж",
-  "Оголовок и завершение системы",
-];
-
-const calculationResults = [
-  "Стоимость комплекта",
-  "Подробный список изделий",
-  "Предварительная схема по замерам",
-  "Готовая PDF-смета",
-];
-
-const featuredProductCard = {
-  name: "Сэндвич-труба Ø150/250",
-  variant: "L=1000 мм · AISI 304 · 0,8 мм · изоляция 50 мм",
-  connectionTechnology: "Лазерная сварка в стык",
-  media: [
-    {
-      url: "/media/catalog/skus/dt-sw50-01-00-d100-200/sku-photo-1.webp",
-      thumbnailUrl: "/media/catalog/skus/dt-sw50-01-00-d100-200/sku-photo-1.thumb.webp",
-      alt: "Метровая сэндвич-труба — общий вид",
-      role: "general",
-    },
-    {
-      url: "/media/catalog/skus/dt-sw50-01-00-d100-200/sku-photo-2.webp",
-      thumbnailUrl: "/media/catalog/skus/dt-sw50-01-00-d100-200/sku-photo-2.thumb.webp",
-      alt: "Метровая сэндвич-труба — вид сверху",
-      role: "top",
-    },
-    {
-      url: "/media/catalog/skus/dt-sw50-01-00-d100-200/sku-photo-3.webp",
-      thumbnailUrl: "/media/catalog/skus/dt-sw50-01-00-d100-200/sku-photo-3.thumb.webp",
-      alt: "Метровая сэндвич-труба — соединительный край",
-      role: "connection",
-    },
-  ],
-  href: productSelectionPath(
-    "sendvich-truba",
-    { diameter_mm: 150, outer_diameter_mm: 250 },
-    "d150-250-l1000-aisi304-t080-ins50",
-  ),
-  specs: [
-    ["Внутренний диаметр", "150 мм"],
-    ["Наружный диаметр", "250 мм"],
-    ["Длина", "1000 мм"],
-  ],
-  selectionFacts: [
-    ["Диаметры", "150 / 250 мм"],
-    ["Длина секции", "1000 мм"],
-    ["Сталь", "AISI 304 · 0,8 мм"],
-    ["Изоляция", "50 мм"],
-  ],
-  skuReference: "d150-250-l1000-aisi304-t080-ins50",
-  installation: [
-    {
-      title: "В перекрытиях",
-      text: "Для расчёта нужны материал и толщина перекрытия, положение прохода и размеры помещений. Состав узла подтверждают после проверки этих данных.",
-    },
-    {
-      title: "В стенах",
-      text: "Укажите материал и толщину стены, расстояние от отопителя и точку выхода. Эти данные влияют на схему и состав комплекта.",
-    },
-    {
-      title: "По наружной стене",
-      text: "Для предварительной схемы понадобятся высота наружного участка, отступ от фасада и особенности кровли. Крепёж подбирают вместе с остальными позициями трассы.",
-    },
-  ],
-};
-
 const basePath = process.env.NEXT_BASE_PATH ?? "";
 const assetUrl = (path: string) => `${basePath}${path}`;
 
-function completeCompatibleProducts(items: CompatibleProduct[]) {
-  const seenProducts = new Set<string>();
-  return items.filter((item) => {
-    const description = item.short_description?.trim() ?? "";
-    const isComplete = Boolean(
-      item.product_name.trim() &&
-      item.product_slug.trim() &&
-      item.primary_image?.url &&
-      item.price_rub &&
-      description.length >= 80,
-    );
-    if (!isComplete || seenProducts.has(item.product_id)) {
-      return false;
-    }
-    seenProducts.add(item.product_id);
-    return true;
-  }).slice(0, 4);
-}
-
-function compatibleDiameter(item: CompatibleProduct) {
-  if (item.diameter_mm !== null && item.outer_diameter_mm !== null) {
-    return `Ø${item.diameter_mm}/${item.outer_diameter_mm} мм`;
-  }
-  const diameter = item.diameter_mm ?? item.outer_diameter_mm;
-  return diameter === null ? null : `Ø${diameter} мм`;
-}
-
-function compatibleSteel(item: CompatibleProduct) {
-  const steel = item.steel_grade ?? item.material;
-  if (!steel) {
-    return null;
-  }
-  const thickness = item.wall_thickness_mm
-    ? ` · ${Number(item.wall_thickness_mm).toLocaleString("ru-RU")} мм`
-    : "";
-  return `${steel}${thickness}`;
-}
-
-function compatiblePrice(value: string) {
-  return `${new Intl.NumberFormat("ru-RU", { maximumFractionDigits: 0 }).format(Number(value))} ₽`;
-}
-
-const getCachedHomeProductDemo = unstable_cache(
-  async () => {
-    const [compatibleProducts, previewProduct] = await Promise.all([
-      getCompatibleProducts("sendvich-truba", featuredProductCard.skuReference),
-      getProductPreview("sendvich-truba"),
-    ]);
-    const previewSku = previewProduct?.skus.find(
-      (sku) => sku.slug === featuredProductCard.skuReference,
-    ) ?? null;
-
-    return {
-      compatibleProducts: completeCompatibleProducts(compatibleProducts),
-      previewBadges: steelSelectionBadges(previewSku),
-    };
-  },
-  ["home-product-demo-v1"],
-  { revalidate: 300, tags: ["home-product-demo"] },
-);
-
 export default async function HomePage() {
-  const homeProductDemo = await getCachedHomeProductDemo().catch(() => ({
-    compatibleProducts: [],
-    previewBadges: [],
-  }));
-  const previewMedia = featuredProductCard.media.map((item) => ({
-    url: assetUrl(item.url),
-    thumbnail_url: assetUrl(item.thumbnailUrl),
-    alt: item.alt,
-    role: item.role,
-  }));
-  const { compatibleProducts, previewBadges } = homeProductDemo;
+  const kits = await getReadyKits().catch(() => []);
   return (
     <>
       <script
@@ -410,250 +220,37 @@ export default async function HomePage() {
         type="application/ld+json"
       />
       <main className={styles.main}>
-        <HomeHeroCarousel assetBasePath={basePath} />
+        <HomeHeroCarousel assetBasePath={basePath} calculationHref="#quick-estimate" />
 
-        <section className={styles.positioningSection} aria-labelledby="positioning-title">
+        <HomeQuickEstimate
+          presentation="home"
+          assetBasePath={basePath}
+          introEyebrow=""
+          introTitle="Рассчитайте стоимость вашего комплекта"
+          introDescription=""
+          leadSource="homepage-quick-estimate"
+        />
+
+        <HomeReadyKitRoutes kits={kits} />
+
+        <section className={styles.worksSection} aria-labelledby="works-title">
           <div className={styles.shell}>
-            <div className={styles.positioningIntro}>
-              <h2 id="positioning-title">
-                Не нужно разбираться в десятках деталей — поможем собрать подходящий комплект
-              </h2>
-              <p className={styles.positioningLead}>
-                Укажите модель отопителя и основные размеры. Система подготовит предварительный
-                состав дымохода и рассчитает стоимость изделий. Перед заказом специалист уточнит
-                данные и проверит комплектацию.
-              </p>
+            <div className={styles.sectionHeading}>
+              <div><h2 id="works-title">Сколько стоили дымоход и монтаж на наших объектах</h2></div>
             </div>
-
-            <div className={styles.positioningPoints}>
-              <article className={styles.positioningPoint}>
-                <span className={styles.positioningIcon} aria-hidden>
-                  <Gauge size={24} strokeWidth={1.8} />
-                </span>
-                <h3>Понятная стоимость</h3>
-                <p>Сразу видите цены и количество изделий в предварительном расчёте.</p>
-              </article>
-
-              <article className={styles.positioningPoint}>
-                <span className={styles.positioningIcon} aria-hidden>
-                  <Ruler size={24} strokeWidth={1.8} />
-                </span>
-                <h3>Наглядная схема</h3>
-                <p>Понимаете предполагаемый маршрут дымохода и расположение основных узлов.</p>
-              </article>
-
-              <article className={styles.positioningPoint}>
-                <span className={styles.positioningIcon} aria-hidden>
-                  <ShieldCheck size={24} strokeWidth={1.8} />
-                </span>
-                <h3>Проверка специалистом</h3>
-                <p>Уточним параметры отопителя, маршрут и окончательный состав перед заказом.</p>
-              </article>
-            </div>
-
-            <p className={styles.positioningNote}>Предварительная схема не заменяет проект и документацию производителя.</p>
-            <Link className={styles.positioningLink} href="#measurement-choice">
-              Получить схему и смету
-              <ArrowRight size={19} strokeWidth={1.8} aria-hidden />
-            </Link>
+            <HomeWorksShowcase />
           </div>
         </section>
 
-        <section
-          className={styles.benefitsSection}
-          id="measurement-choice"
-          aria-labelledby="home-benefits-title"
-        >
+        <section className={styles.estimateExplanation} aria-labelledby="estimate-explanation-title">
           <div className={styles.shell}>
-            <div className={styles.benefitsIntro}>
-              <h2 id="home-benefits-title">
-                <span>Узнайте ориентировочную стоимость</span>
-                <span>или подготовьте замеры для проверки</span>
-              </h2>
-              <p className={styles.benefitsIntroNote}>
-                Для быстрого расчёта достаточно основных параметров. Для подробной сметы понадобится
-                полный замер; окончательный состав проверит специалист.
-              </p>
-            </div>
-
-            <div className={styles.calculationShowcase}>
-              <PhoneMockup3D assetBasePath={basePath} />
-
-              <div className={styles.calculationDetails}>
-                <ol className={styles.calculationResults} aria-label="Что вы получите после полного замера">
-                  {calculationResults.map((result, index) => (
-                    <li className={styles.calculationResult} key={result}>
-                      <span aria-hidden>{index + 1}</span>
-                      <h3>{result}</h3>
-                    </li>
-                  ))}
-                </ol>
-
-                <div className={styles.calculationAction}>
-                  <Link className={styles.calculationFormatCta} href="/raschet">
-                    <span className={styles.calculationFormatIcons} aria-hidden>
-                      <LucideGauge size={25} strokeWidth={2} />
-                      <LucideRuler size={25} strokeWidth={2} />
-                    </span>
-                    <span className={styles.calculationFormatCopy}>
-                      <small>Два варианта под вашу задачу</small>
-                      <strong>Начать расчёт</strong>
-                      <em>Получите ориентировочную стоимость или пройдите полный замер для сметы.</em>
-                    </span>
-                    <LucideArrowRight aria-hidden size={27} strokeWidth={2} />
-                  </Link>
-                  <span>Размеры сохранятся — к заполнению можно вернуться позже</span>
-                </div>
-              </div>
-            </div>
+            <h2 id="estimate-explanation-title">Что входит в предварительную цену</h2>
+            <p>Быстрый расчёт показывает состав и стоимость изделий по вашим ответам.
+              Принятые размеры и допущения указаны рядом с результатом. Монтаж рассчитывается отдельно.</p>
+            <p>Перед заказом специалист уточнит модель печи, размеры и условия прохода дымохода,
+              проверит совместимость деталей и согласует окончательную смету.</p>
           </div>
         </section>
-
-      <section className={styles.productGuidanceSection} aria-labelledby="product-guidance-title">
-        <div className={styles.shell}>
-          <div className={styles.productGuidanceIntro}>
-            <div>
-              <p className={styles.overline}>Больше, чем каталог</p>
-              <h2 id="product-guidance-title">
-                Выбрали деталь — покажем, что к ней подходит и как её установить.
-              </h2>
-            </div>
-            <p>
-              В карточке изделия — характеристики, совместимые элементы и рекомендации по
-              монтажу. Нужная информация собрана в одном месте.
-            </p>
-          </div>
-
-          <div className={styles.productCardPreview}>
-            <article className={styles.productCardSummary}>
-              <ProductGalleryPreview
-                media={previewMedia}
-                productName={featuredProductCard.name}
-                badges={previewBadges}
-                connectionTechnology={featuredProductCard.connectionTechnology}
-              />
-              <div className={styles.productCardSummaryBody}>
-                <span className={styles.productCardEyebrow}>Фрагмент карточки товара</span>
-                <h3>{featuredProductCard.name}</h3>
-                <p>{featuredProductCard.variant}</p>
-                <dl className={styles.productCardSpecs}>
-                  {featuredProductCard.specs.map(([label, value]) => (
-                    <div key={label}>
-                      <dt>{label}</dt>
-                      <dd>{value}</dd>
-                    </div>
-                  ))}
-                </dl>
-              </div>
-            </article>
-
-            <section className={`${styles.productCardDetail} ${styles.productCardInstallation}`}>
-              <div className={styles.productCardDetailHeading}>
-                <span aria-hidden><Wrench size={19} strokeWidth={1.8} /></span>
-                <div>
-                  <small>По данным карточки</small>
-                  <h3>Рекомендации по монтажу</h3>
-                </div>
-              </div>
-              <div className={styles.installationAccordion}>
-                {featuredProductCard.installation.map((item, index) => (
-                  <details key={item.title} open={index === 0}>
-                    <summary>
-                      <span className={styles.installationNumber}>0{index + 1}</span>
-                      <strong>{item.title}</strong>
-                      <ChevronRight size={17} strokeWidth={1.8} aria-hidden />
-                    </summary>
-                    <p>{item.text}</p>
-                  </details>
-                ))}
-              </div>
-              <p className={styles.productCardCaution}>
-                Рекомендации помогают разобраться в применении изделия, но не заменяют проект и
-                проверку специалиста.
-              </p>
-              <div className={styles.productCardSelectionFacts}>
-                <div className={styles.productCardSelectionHeading}>
-                  <small>Выбранный вариант</small>
-                  <h4>Параметры для сверки</h4>
-                </div>
-                <dl>
-                  {featuredProductCard.selectionFacts.map(([label, value]) => (
-                    <div key={label}>
-                      <dt>{label}</dt>
-                      <dd>{value}</dd>
-                    </div>
-                  ))}
-                </dl>
-                <p>
-                  Эти значения понадобятся при проверке соединения с соседними элементами и
-                  составлении полной трассы.
-                </p>
-              </div>
-            </section>
-
-            {compatibleProducts.length > 0 ? (
-              <section className={`${styles.productCardDetail} ${styles.compatiblePreview}`}>
-                <div className={styles.productCardDetailHeading}>
-                  <span aria-hidden><Link2 size={19} strokeWidth={1.8} /></span>
-                  <div>
-                    <small>Сопутствующие товары</small>
-                    <h3>Совместимые элементы</h3>
-                  </div>
-                </div>
-                <CompatibleProductsCarousel>
-                  {compatibleProducts.map((item) => {
-                    const diameter = compatibleDiameter(item);
-                    const steel = compatibleSteel(item);
-                    return (
-                      <article className={styles.compatibleSlide} key={item.product_id}>
-                        <div className={styles.compatibleSlideImage}>
-                          <Image
-                            src={assetUrl(item.primary_image!.thumbnail_url ?? item.primary_image!.url)}
-                            alt={item.primary_image!.alt ?? `${item.product_name} — общий вид`}
-                            fill
-                            loading="lazy"
-                            unoptimized
-                            sizes="(max-width: 720px) calc(100vw - 70px), (max-width: 1020px) 50vw, 25vw"
-                          />
-                        </div>
-                        <div className={styles.compatibleSlideBody}>
-                          <h4>{item.product_name}</h4>
-                          <p>{item.short_description}</p>
-                          <div className={styles.compatibleSlideSpecs}>
-                            {diameter ? <span><CircleDot size={13} aria-hidden />{diameter}</span> : null}
-                            {item.insulation_mm !== null ? (
-                              <span><Layers3 size={13} aria-hidden />Изоляция {item.insulation_mm} мм</span>
-                            ) : null}
-                            {steel ? <span><Cog size={13} aria-hidden />{steel}</span> : null}
-                          </div>
-                          <div className={styles.compatibleSlideFooter}>
-                            <strong>{compatiblePrice(item.price_rub!)}</strong>
-                            <Link href={productSelectionPath(item.product_slug, item, item.article)}>
-                              Открыть <ArrowRight size={14} aria-hidden />
-                            </Link>
-                          </div>
-                        </div>
-                      </article>
-                    );
-                  })}
-                </CompatibleProductsCarousel>
-              </section>
-            ) : null}
-
-            <div className={styles.productGuidanceFooter}>
-              <p>От выбора детали до её места в системе.</p>
-              <div>
-                <Link className={styles.productPreviewLink} href={featuredProductCard.href}>
-                  Смотреть всё о товаре <ArrowRight size={16} aria-hidden />
-                </Link>
-                <Link className={styles.primaryButton} href="/catalog">
-                  Открыть каталог <ArrowRight size={17} aria-hidden />
-                </Link>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
 
       <section className={styles.scenarioSection}>
         <div className={styles.shell}>
@@ -728,101 +325,6 @@ export default async function HomePage() {
               <li><span>03</span><strong>PDF и отправка менеджеру</strong></li>
             </ol>
           </div>
-        </div>
-      </section>
-
-      <section className={styles.routeExamplesSection} aria-labelledby="route-examples-title">
-        <div className={styles.shell}>
-          <div className={styles.routeExamplesHeading}>
-            <div>
-              <h2 id="route-examples-title">Три маршрута, с которых удобно начать расчёт.</h2>
-              <p>
-                Выберите похожую задачу и подготовьте исходные данные. Иллюстрации ниже —
-                визуализации, а не фотографии выполненных объектов.
-              </p>
-            </div>
-            <Link className={styles.secondaryButton} href="/solutions">
-              Все сценарии <ArrowRight size={17} aria-hidden />
-            </Link>
-          </div>
-          <div className={styles.routeExamplesGrid}>
-            {routeExamples.map((item) => (
-              <Link className={styles.routeExample} href={item.href} key={item.title}>
-                <span className={styles.routeExampleMedia}>
-                  <Image
-                    alt={`Концептуальная визуализация: ${item.title.toLocaleLowerCase("ru-RU")}`}
-                    fill
-                    loading="lazy"
-                    quality={76}
-                    sizes="(max-width: 720px) calc(100vw - 32px), (max-width: 1020px) 50vw, 33vw"
-                    src={assetUrl(item.image)}
-                  />
-                  <small>Визуализация</small>
-                </span>
-                <div className={styles.routeExampleBody}>
-                  <h3>{item.title}</h3>
-                  <span>{item.text}</span>
-                  <b>{item.action} <ArrowRight size={15} aria-hidden /></b>
-                </div>
-              </Link>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section className={styles.safetySection}>
-        <div className={styles.shell}>
-          <div className={styles.safetyGrid}>
-            <div className={styles.safetyIntro}>
-              <p className={styles.overline}>Проверка до заказа</p>
-              <h2>Цена ошибки выше стоимости одной детали.</h2>
-              <p>
-                Если параметры пока неизвестны, быстрый расчёт использует допущения и показывает
-                их отдельно. Перед заказом специалист уточнит данные отопителя и проверит состав комплекта.
-              </p>
-              <a href="tel:+79643424565" className={styles.textLink}>
-                Обсудить трассу с инженером <ArrowRight size={16} />
-              </a>
-            </div>
-            <ul className={styles.checkList}>
-              {checks.map((check) => (
-                <li key={check}>
-                  <Check size={17} />
-                  <span>{check}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </div>
-      </section>
-
-      <section className={styles.trustSection}>
-        <div className={styles.shell}>
-          <div className={styles.sectionHeading}>
-            <div><p className={styles.overline}>Проверка перед заказом</p><h2>Перед заказом проверяем отопитель, маршрут и детали.</h2></div>
-            <p>Специалист проверит предварительный расчёт по модели отопителя и размерам трассы. Это нужно, чтобы подтвердить совместимость выбранных изделий.</p>
-          </div>
-          <div className={styles.trustGrid}>
-            <article><Boxes size={24} /><h3>Состав комплекта</h3><span>Сверяем выбранные изделия, их параметры и количество в предварительном составе.</span></article>
-            <article><ShieldCheck size={24} /><h3>Условия вашего заказа</h3><span>Условия согласуем для вашего заказа, когда уточним состав комплекта и данные объекта.</span></article>
-            <article><Wrench size={24} /><h3>Инженерная проверка</h3><span>Перед оформлением заказа специалист проверит данные, по которым рассчитан комплект.</span></article>
-          </div>
-          <div className={styles.companyLine}><MapPin size={16} /><span>Санкт-Петербург, ул. 2-й Луч, 4, корп. 2</span><FileCheck2 size={16} /><span>ООО «Дымоходы-трейд плюс» · ОГРН 1177847018216</span></div>
-        </div>
-      </section>
-
-      <section className={styles.worksSection} aria-labelledby="works-title">
-        <div className={styles.shell}>
-          <div className={styles.sectionHeading}>
-            <div>
-              <h2 id="works-title">Дымоходы на реальных объектах.</h2>
-            </div>
-            <p>
-              Фотографии выполненных работ показывают подключение внутри помещений, проходы через
-              конструкции и завершение дымохода над кровлей.
-            </p>
-          </div>
-          <HomeWorksShowcase />
         </div>
       </section>
 

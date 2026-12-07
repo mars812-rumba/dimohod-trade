@@ -24,9 +24,10 @@ const slides = [
 
 type HomeHeroCarouselProps = {
   assetBasePath?: string;
+  calculationHref?: string;
 };
 
-export function HomeHeroCarousel({ assetBasePath = "" }: HomeHeroCarouselProps) {
+export function HomeHeroCarousel({ assetBasePath = "", calculationHref = "/bystryy-raschet" }: HomeHeroCarouselProps) {
   const [activeIndex, setActiveIndex] = useState(0);
   const [reduceMotion, setReduceMotion] = useState(false);
   const touchStartX = useRef<number | null>(null);
@@ -98,7 +99,7 @@ export function HomeHeroCarousel({ assetBasePath = "" }: HomeHeroCarouselProps) 
             Рассчитайте предварительную стоимость, получите список комплектующих и схему установки — прямо на сайте.
           </p>
           <div className={styles.heroActions}>
-            <Link className={styles.cta} href="/bystryy-raschet">
+            <Link className={styles.cta} href={calculationHref}>
               <IconFileTypePdf size={21} strokeWidth={1.7} aria-hidden />
               <div className={styles.ctaCopy}>
                 <strong>Рассчитать комплект</strong>

@@ -1,5 +1,11 @@
 import type { ChimneyEstimate } from "./chimneyEstimate";
 
+/** HTTP previews lack randomUUID; keep the same 128-bit random capability there. */
+export function quickOfferCapabilityId(random: Crypto = globalThis.crypto): string {
+  if (typeof random.randomUUID === "function") return random.randomUUID().replaceAll("-", "");
+  return Array.from(random.getRandomValues(new Uint8Array(16)), byte => byte.toString(16).padStart(2, "0")).join("");
+}
+
 export type QuickPriceLock = {
   offer_id: string;
   reserved_at: string;

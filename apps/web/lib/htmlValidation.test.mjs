@@ -2,11 +2,12 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 import ts from "typescript";
+import { renderHomepage } from "./homePageTestHarness.mjs";
 
 const read = path => readFileSync(new URL(path, import.meta.url), "utf8");
 const files = ["../app/page.tsx", "../components/SiteHeader.tsx", "../components/ProductGalleryPreview.tsx",
   "../components/ProductExperience.tsx", "../components/CatalogProductCard.tsx", "../components/HomeWorksShowcase.tsx",
-  "../components/HomeQuickEstimate.tsx", "../components/HomeScenarioLanding.tsx", "../components/BanyaScenarioLanding.tsx"];
+  "../components/HomeReadyKitRoutes.tsx", "../components/HomeQuickEstimate.tsx", "../components/HomeScenarioLanding.tsx", "../components/BanyaScenarioLanding.tsx"];
 
 test("metadata is blocking for all clients, not just known bot names", () => {
   const source = read("../next.config.ts");
@@ -50,13 +51,22 @@ test("named carousel section uses its native region semantics", () => {
   assert.doesNotMatch(source, /role="region"/);
 });
 
-test("route cards do not nest block headings in spans and trust articles have headings", () => {
-  const page = read("../app/page.tsx");
-  assert.match(page, /<div className=\{styles.routeExampleBody\}>\s*<h3>/);
-  assert.doesNotMatch(page, /<span className=\{styles.routeExampleBody\}>/);
-  for (const heading of ["Состав комплекта", "Условия вашего заказа", "Инженерная проверка"]) {
-    assert.ok(page.includes(`<h3>${heading}</h3>`));
+test("current route cards keep headings outside spans and the explanation keeps its heading", async () => {
+  for (const name of ["../app/page.tsx", "../components/HomeReadyKitRoutes.tsx"]) {
+    const source = ts.createSourceFile(name, read(name), ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
+    function visit(node, inSpan = false) {
+      if (ts.isJsxElement(node)) {
+        const tag = node.openingElement.tagName.getText(source);
+        assert.ok(!(inSpan && /^h[1-6]$/.test(tag)), `${name}: heading nested in a span`);
+        node.children.forEach(child => visit(child, inSpan || tag === "span"));
+        return;
+      }
+      ts.forEachChild(node, child => visit(child, inSpan));
+    }
+    visit(source);
   }
-  const badge = read("../components/YandexRatingBadge.tsx");
-  assert.match(badge, /role="group"/);
+  const html = await renderHomepage();
+  for (const heading of ["Через перекрытие и кровлю", "Через стену и по фасаду"]) assert.ok(html.includes(`<h3>${heading}</h3>`));
+  assert.match(html, /<h2 id="estimate-explanation-title">Что входит в предварительную цену<\/h2>/);
+  assert.match(read("../components/YandexRatingBadge.tsx"), /role="group"/);
 });

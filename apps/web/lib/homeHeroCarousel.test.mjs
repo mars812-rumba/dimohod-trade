@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { access, readFile } from "node:fs/promises";
 import test from "node:test";
+import { renderHero } from "./homePageTestHarness.mjs";
 
 const componentUrl = new URL("../components/HomeHeroCarousel.tsx", import.meta.url);
 const stylesUrl = new URL("../components/HomeHeroCarousel.module.css", import.meta.url);
@@ -54,7 +55,8 @@ test("hero keeps a stable offer and sends the primary action to the quick calcul
   assert.match(componentSource, /Подберём комплект дымохода для вашего дома или бани/u);
   assert.match(componentSource, /Рассчитайте предварительную стоимость/u);
   assert.match(componentSource, /Производство дымоходов · Санкт-Петербург и Ленинградская область/u);
-  assert.match(componentSource, /className=\{styles\.cta\} href="\/bystryy-raschet"/);
+  assert.match(renderHero(), /href="\/bystryy-raschet"/);
+  assert.match(renderHero({ calculationHref: "#quick-estimate" }), /href="#quick-estimate"/);
   assert.match(componentSource, /Рассчитать комплект/u);
 });
 

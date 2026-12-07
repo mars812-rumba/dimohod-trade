@@ -11,6 +11,24 @@
   background: #fff0e6;
 }
 
+/* The homepage uses the same quiz and result, with a compact first question. */
+.homeSection { padding: 32px 0 48px; background: #eef1f0; }
+.homeSection .intro { display: block; margin-bottom: 24px; }
+.homeSection .eyebrow { color: #52656c; font: inherit; font-size: 15px; letter-spacing: 0; text-transform: none; }
+.homeSection .intro h2 { max-width: 28ch; margin: 0; color: #173d4c; font-family: var(--font-heading); font-size: clamp(30px, 4vw, 44px); line-height: 1.1; letter-spacing: -.025em; text-wrap: balance; }
+.homeSection .quiz { width: 100%; min-height: 0; box-shadow: none; border-radius: 16px; }
+.questionRow { display: flex; gap: 16px 32px; justify-content: space-between; align-items: start; }
+.questionRow .heading { flex-shrink: 0; }
+.kitsLink { display: inline-flex; gap: 8px; align-items: center; min-height: 44px; color: #ad3713; font-size: 15px; line-height: 1.4; text-underline-offset: 4px; }
+.kitsLink svg { flex-shrink: 0; }
+.kitsLink:focus-visible { outline: 3px solid #ed5b2a; outline-offset: 4px; }
+.homeSection .heading h3 { margin: 0; color: #173d4c; font-family: var(--font-heading); font-size: 30px; line-height: 1.15; }
+.homeFirstQuestion .body { min-height: 0; padding: 22px 28px; }
+.homeFirstQuestion .objectChoices { width: min(100%, 640px); margin-inline: auto; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.homeFirstQuestion .objectChoices .choice { width: 100%; min-height: 0; height: 150px; aspect-ratio: auto; }
+.homeFirstQuestion .objectChoices .choice img { flex: none; width: 80px; height: 80px; }
+.homeFirstQuestion .footer { padding-top: 20px; }
+
 .shell {
   width: min(1120px, calc(100% - 48px));
   margin: 0 auto;
@@ -437,4 +455,24 @@
   .offerDock span { display: flex; gap: 6px; align-items: center; color: #ffd1a5; font-size: 14px; font-weight: 700; }
   .offerDock button { display: flex; justify-content: center; align-items: center; gap: 6px; min-height: 52px; padding: 10px; border: 0; border-radius: 8px; color: #fff; background: #c74313; font: inherit; font-size: 14px; line-height: 1.3; font-weight: 800; cursor: pointer; }
   .offerDock button svg { flex-shrink: 0; }
+}
+
+@media (max-width: 720px) {
+  .homeSection { padding: 20px 0 32px; }
+  .homeSection .shell { width: calc(100% - 32px); }
+  .homeSection .intro { margin-bottom: 18px; }
+  .homeSection .eyebrow { max-width: 30ch; margin-bottom: 10px; font-size: 13px; line-height: 1.35; }
+  .homeSection .intro h2 { font-size: 30px; line-height: 1.1; }
+  .homeSection .heading h3 { font-size: 26px; }
+  .homeFirstQuestion .quiz, .homeFirstQuestion .body { min-height: 0; }
+  .homeFirstQuestion .body { padding: 16px; }
+  .homeFirstQuestion .topbar { padding: 10px 14px; }
+  .homeFirstQuestion .questionRow { display: block; }
+  .homeFirstQuestion .heading { margin-bottom: 6px; }
+  .homeFirstQuestion .heading small { display: none; }
+  .homeFirstQuestion .kitsLink { min-height: 44px; margin-bottom: 8px; font-size: 13px; }
+  .homeFirstQuestion .objectChoices { flex: none; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .homeFirstQuestion .objectChoices .choice { height: 116px; padding: 10px; gap: 6px; }
+  .homeFirstQuestion .objectChoices .choice img { width: 66px; height: 66px; }
+  .homeFirstQuestion .footer { padding-top: 14px; }
 }

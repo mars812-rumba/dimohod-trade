@@ -221,6 +221,7 @@ async function matchBomLine({
 }
 
 type HomeQuickEstimateProps = {
+  presentation?: "section" | "home";
   assetBasePath?: string;
   fixedEquipmentType?: QuickEstimateEquipment;
   fixedObjectType?: QuickEstimateObject;
@@ -232,6 +233,7 @@ type HomeQuickEstimateProps = {
 
 export function HomeQuickEstimate({
   assetBasePath = "",
+  presentation = "section",
   fixedEquipmentType,
   fixedObjectType,
   introDescription = "Без замеров, около 2 минут. Покажем предварительный состав и ориентировочную стоимость.",
@@ -239,6 +241,9 @@ export function HomeQuickEstimate({
   introTitle = "Не знаете размеры? Быстрый расчёт",
   leadSource = "chimney-quick-estimate",
 }: HomeQuickEstimateProps) {
+  const isHome = presentation === "home";
+  const IntroHeading = "h2";
+  const QuestionHeading = "h3";
   const firstStep: Step = fixedObjectType ? 1 : 0;
   const restoringQuickEstimate = useRef(false);
   const quizRef = useRef<HTMLDivElement>(null);
@@ -287,7 +292,7 @@ export function HomeQuickEstimate({
   useEffect(() => {
     const quiz = quizRef.current;
     const choices = largeChoicesRef.current;
-    if (!quiz || !choices || (step !== 0 && step !== 2)) return;
+    if (!quiz || !choices || (step !== 0 && step !== 2) || (isHome && step === 0)) return;
     const heading = quiz.querySelector<HTMLElement>(`.${styles.heading}`);
     const topbar = quiz.querySelector<HTMLElement>(`.${styles.topbar}`);
     const body = quiz.querySelector<HTMLElement>(`.${styles.body}`);
@@ -323,7 +328,7 @@ export function HomeQuickEstimate({
       window.removeEventListener("resize", measure);
       window.visualViewport?.removeEventListener("resize", measure);
     };
-  }, [step, choosingRoute]);
+  }, [step, choosingRoute, isHome]);
 
   useEffect(() => {
     if (step !== 2 || !route) return;
@@ -545,14 +550,14 @@ export function HomeQuickEstimate({
   }, [step, matchStatus, lead, estimate, calculation, answers?.objectType, leadSource]);
 
   return (
-    <section className={`${styles.section}${fixedObjectType ? ` ${styles.scenarioSection}` : ""}`} id="quick-estimate" aria-labelledby="quick-estimate-title">
+    <section className={`${styles.section}${fixedObjectType ? ` ${styles.scenarioSection}` : ""}${isHome ? ` ${styles.homeSection}` : ""}${isHome && step === 0 ? ` ${styles.homeFirstQuestion}` : ""}`} id="quick-estimate" aria-labelledby="quick-estimate-title">
       <div className={styles.shell}>
         <div className={styles.intro}>
           <div>
-            <p className={styles.eyebrow}>{introEyebrow}</p>
-            <h2 id="quick-estimate-title">{introTitle}</h2>
+            {introEyebrow ? <p className={styles.eyebrow}>{introEyebrow}</p> : null}
+            <IntroHeading id="quick-estimate-title">{introTitle}</IntroHeading>
           </div>
-          <p>{introDescription}</p>
+          {introDescription ? <p>{introDescription}</p> : null}
         </div>
 
         <div className={`${styles.quiz}${step !== 4 ? ` ${styles.mobileStep}` : ""}`} ref={quizRef}>
@@ -567,7 +572,10 @@ export function HomeQuickEstimate({
 
           <div className={styles.body} aria-live="polite">
             {step === 0 ? <>
-              <div className={styles.heading}><small>Объект</small><h3>Где нужен дымоход?</h3></div>
+              <div className={styles.questionRow}>
+                <div className={styles.heading}><small>Объект</small><QuestionHeading>Где нужен дымоход?</QuestionHeading></div>
+                {isHome ? <a className={styles.kitsLink} href="#home-routes">Посмотреть готовые комплекты и цены <ArrowRight size={16} aria-hidden /></a> : null}
+              </div>
               <div className={`${styles.choices} ${styles.objectChoices} ${styles.largeChoices}`} ref={largeChoicesRef}>
                 {objectChoices.map((choice) => <button className={`${styles.choice} ${objectType === choice.id ? styles.selected : ""}`} key={choice.id} onClick={() => {
                   setObjectType(choice.id);
@@ -581,7 +589,7 @@ export function HomeQuickEstimate({
             </> : null}
 
             {step === 1 ? <>
-              <div className={`${styles.heading} ${styles.equipmentHeading}`}><small>Отопитель</small><h3>Что уже известно?</h3><p>Если модель ещё не выбрана, оставьте тип пустым. Точные параметры уточним позже.</p></div>
+              <div className={`${styles.heading} ${styles.equipmentHeading}`}><small>Отопитель</small><QuestionHeading>Что уже известно?</QuestionHeading><p>Если модель ещё не выбрана, оставьте тип пустым. Точные параметры уточним позже.</p></div>
               <label className={`${styles.field} ${styles.mobileEquipmentStatus}`}>
                 <span>Статус отопителя</span>
                 <select value={equipmentStatus ?? "installed"} onChange={(event) => {
@@ -622,7 +630,7 @@ export function HomeQuickEstimate({
             </> : null}
 
             {step === 2 ? <>
-              <div className={styles.heading}><small>Маршрут</small><h3>Как пойдёт дымоход?</h3></div>
+              <div className={styles.heading}><small>Маршрут</small><QuestionHeading>Как пойдёт дымоход?</QuestionHeading></div>
               {choosingRoute || !route ? <div className={`${styles.choices} ${styles.largeChoices} ${styles.routeChoices}`} ref={largeChoicesRef}>
                 {routeChoices.map((choice) => <button className={`${styles.choice} ${route === choice.id ? styles.selected : ""}`} key={choice.id} onClick={() => { setRoute(choice.id); setChoosingRoute(false); }} type="button" aria-pressed={route === choice.id}>
                   <Image alt="" aria-hidden height={1254} src={withBase(choice.image, assetBasePath)} unoptimized width={1254} />
@@ -664,7 +672,7 @@ export function HomeQuickEstimate({
 
             {step === 4 ? <>
               <div className={styles.heading}>
-                <h3>Предварительный расчёт готов</h3>
+                <QuestionHeading>Предварительный расчёт готов</QuestionHeading>
                 <p>Схема, состав и стоимость комплекта — ниже. Перед заказом менеджер проверит размеры и совместимость.</p>
               </div>
               {matchStatus === "loading" ? <p className={styles.status} role="status">Подбираем изделия каталога и считаем стоимость…</p> : null}

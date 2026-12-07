@@ -16,8 +16,9 @@ test("header reserves action widths and offers installation in the compact deskt
 test("public copy names products and schemes without changing data identifiers", () => {
   const home = read("../app/page.tsx");
   assert.doesNotMatch(home, /типовой» диаметр|SVG-схем|выбранные SKU|Иллюстрации ниже — временные/);
-  assert.match(home, /быстрый расчёт использует допущения/);
-  assert.match(home, /визуализации, а не фотографии выполненных объектов/);
+  assert.match(home, /Принятые размеры и допущения указаны рядом с результатом/);
+  assert.match(read("../components/HomeHeroCarousel.tsx"), /Концептуальная визуализация:/);
+  assert.match(home, /<HomeWorksShowcase/);
   assert.doesNotMatch(read("../components/HomeScenarioLanding.tsx"), /предварительные BOM/);
   const product = read("../components/ProductExperience.tsx");
   assert.match(product, /Комплектующие, подобранные для выбранного исполнения/);

@@ -1,6 +1,18 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { canOfferDiscount, offerState, offerCountdown, offerEstimate, quickOfferIdentity } from "./quickEstimateOffer.ts";
+import { canOfferDiscount, offerState, offerCountdown, offerEstimate, quickOfferIdentity, quickOfferCapabilityId } from "./quickEstimateOffer.ts";
+
+test("anonymous offer IDs retain 128 random bits with and without secure-context randomUUID", () => {
+  assert.equal(quickOfferCapabilityId({ randomUUID: () => "01234567-89ab-cdef-0123-456789abcdef" }), "0123456789abcdef0123456789abcdef");
+  let bytesRequested = 0;
+  const id = quickOfferCapabilityId({ getRandomValues(bytes) {
+    bytesRequested = bytes.length;
+    bytes.forEach((_, i) => { bytes[i] = i * 17; });
+    return bytes;
+  } });
+  assert.equal(bytesRequested, 16);
+  assert.equal(id, "00112233445566778899aabbccddeeff");
+});
 
 const now = Date.parse("2026-11-30T10:00:00Z");
 const base = { profileName: "Быстрый расчёт", measurements: [{ label: "Объект", value: "Дом" }],

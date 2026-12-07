@@ -10,7 +10,7 @@ test("Zvezda case comes first, includes four WebP photos and excludes the client
   const block = source.slice(source.indexOf("id: 11,"), source.indexOf("id: 10,"));
   assert.ok(source.indexOf("id: 11,") < source.indexOf("id: 10,"));
   assert.match(block, /СНТ «Звезда»/);
-  assert.match(block, /Демонтировали старый дымоход, установили печь клиента/);
+  assert.match(block, /Замена дымохода с установкой печи заказчика\. Печь в стоимость не входит\./);
   assert.match(block, /стоимость не включена в итог/);
   assert.doesNotMatch(block, /утеплённый|безопасный|AISI|сертификат/);
   const values = [...block.matchAll(/value: "([\d ]+) ₽"/g)].map(match => Number(match[1].replaceAll(" ", "")));
