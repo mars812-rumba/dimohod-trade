@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import test from "node:test";
-import { renderHomepage } from "./homePageTestHarness.mjs";
+import { renderHomepage, homeKits } from "./homePageTestHarness.mjs";
 
 const appRoot = fileURLToPath(new URL("../", import.meta.url));
 const html = await renderHomepage();
@@ -27,13 +27,14 @@ test("removing the homepage phone demo preserves its reusable component and WebP
   assert.match(html, /data-quick-source="homepage-quick-estimate"/);
 });
 
-test("mobile route examples stack without a carousel and keep both exact catalog destinations", () => {
+test("mobile kit groups stack and expose all twelve catalog variants without a carousel", () => {
   const css = readFileSync(new URL("../components/HomeReadyKitRoutes.module.css", import.meta.url), "utf8");
   const mobile = css.slice(css.indexOf("@media (max-width: 720px)"));
   assert.match(mobile, /\.routes\s*\{[^}]*grid-template-columns: minmax\(0, 1fr\)/);
-  for (const slug of ["roof-4-d115", "wall-3-d115"]) {
-    assert.equal((html.match(new RegExp(`href="/komplekty/${slug}"`, "g")) ?? []).length, 2);
-  }
-  assert.match(html, /3 м вверх по фасаду, Ø115 мм/);
+  for (const { slug } of homeKits) assert.ok(html.includes(`href="/komplekty/${slug}"`));
+  assert.equal((html.match(/data-kit-group=/g) ?? []).length, 4);
+  assert.match(html, /3 м вверх по фасаду/);
+  assert.match(html, /6 м вверх по фасаду/);
+  assert.match(html, /Готовые комплекты дымоходов/);
   assert.match(html, /Все комплекты и диаметры/);
 });

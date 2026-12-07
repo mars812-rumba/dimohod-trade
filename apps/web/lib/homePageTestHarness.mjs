@@ -13,9 +13,12 @@ const Link = ({ children, ...props }) => React.createElement("a", props, childre
 const Image = ({ fill, priority, quality, unoptimized, ...props }) => React.createElement("img", props);
 
 export const homeKits = [
-  { slug: "roof-4-d115", name: "Roof", route: "roof", height_m: 4, diameter_mm: 115, image_path: "/roof.webp", total_rub: "30452.42" },
-  { slug: "wall-3-d115", name: "Wall", route: "wall", height_m: 3, diameter_mm: 115, image_path: "/wall.webp", total_rub: "46090.30" },
-];
+  ["roof", 4, "30452.42"], ["roof", 6, "47092.82"],
+  ["wall", 3, "46090.30"], ["wall", 6, "61385.70"],
+].flatMap(([route, height_m, total_rub]) => [115, 120, 150].map(diameter_mm => ({
+  slug: `${route}-${height_m}-d${diameter_mm}`, name: `Комплект ${route} ${height_m} Ø${diameter_mm}`,
+  route, height_m, diameter_mm, image_path: `/${route}.webp`, total_rub, lines: [],
+})));
 
 // Exercise the real homepage, hero, kit cards and initial works view without a
 // network or lead submission. Quiz internals have their own funnel tests.

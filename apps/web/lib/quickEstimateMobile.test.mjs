@@ -11,11 +11,13 @@ test("mobile equipment status uses the same state and choices as desktop buttons
   const mobile = css.slice(css.indexOf("@media (max-width: 720px)"));
   assert.match(mobile, /\.mobileEquipmentStatus \{ display: grid; \}/);
   assert.match(mobile, /\.compactChoices \{ display: none; \}/);
+  assert.match(component, /styles\.mobileEquipmentStatus\}[\s\S]*?<span>Отопитель<\/span>/);
+  assert.doesNotMatch(mobile, /\.mobileEquipmentStatus > span \{[^}]*clip-path/);
 });
 
 test("mobile wizard grows beyond a viewport instead of clipping controls or the result", () => {
   assert.match(component, /step !== 4 \? ` \$\{styles\.mobileStep\}/);
-  assert.match(css, /\.mobileStep \{[^}]*min-height: calc\(100dvh - var\(--quick-header-height, 72px\) - 16px\)/);
+  assert.match(css, /\.quiz\.mobileStep \{[^}]*min-height: calc\(100dvh - var\(--quick-header-height, 72px\) - 16px\)/);
   assert.doesNotMatch(css.slice(0, css.indexOf(".offerPanel")), /[;{]\s*max-height:|overflow-y: hidden|position: fixed|position: sticky/);
   assert.match(css, /padding: 14px 12px max\(12px, env\(safe-area-inset-bottom\)\)/);
   assert.match(css, /\.field select \{ min-height: 44px; font-size: 16px; \}/);
@@ -33,7 +35,8 @@ test("large square choices adapt to the measured space with an accessible scroll
   assert.match(css, /\.largeChoices \.choice \{[^}]*aspect-ratio: 1/);
   assert.match(component, /window.visualViewport\?\.height \?\? window.innerHeight/);
   assert.match(component, /new ResizeObserver\(measure\)/);
-  assert.match(component, /Math.max\(164, Math.min\(choices.clientWidth/);
+  assert.match(component, /const minimumChoiceSize = step === 0 \? 144 : 164/);
+  assert.match(component, /Math.max\(minimumChoiceSize, Math.min\(choices.clientWidth/);
   assert.match(component, /observer.disconnect\(\)/);
   assert.match(component, /<span className=\{styles.largeChoiceLabel\}>\{choice.label\}<\/span>/);
 });

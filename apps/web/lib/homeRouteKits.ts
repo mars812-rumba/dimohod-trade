@@ -1,12 +1,14 @@
 import type { ReadyKit } from "./readyKits";
+import { groupReadyKits } from "./readyKitGroups";
 
-/** Never substitute another diameter, route or height for the advertised example. */
+/** Use every published variant, with the same grouping as the kit catalogue. */
 export function homeRouteKits(kits: ReadyKit[]) {
+  const groups = groupReadyKits(kits);
   return [
-    { title: "Через перекрытие и кровлю", size: "4 м, Ø115 мм", route: "roof", height: 4 },
-    { title: "Через стену и по фасаду", size: "3 м вверх по фасаду, Ø115 мм", route: "wall", height: 3 },
-  ].map(({ title, size, route, height }) => ({
-    title, size,
-    kit: kits.find(kit => kit.route === route && kit.height_m === height && kit.diameter_mm === 115) ?? null,
-  }));
+    { title: "Через перекрытие и кровлю", route: "roof" },
+    { title: "Через стену и по фасаду", route: "wall" },
+  ].map(({ title, route }) => ({
+    title, route,
+    groups: groups.filter(group => group.route === route),
+  })).filter(section => section.groups.length > 0);
 }

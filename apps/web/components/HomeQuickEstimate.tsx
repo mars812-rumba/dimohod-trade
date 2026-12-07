@@ -275,6 +275,17 @@ export function HomeQuickEstimate({
       : heaterChoices;
 
   useEffect(() => {
+    const quiz = quizRef.current;
+    const header = document.querySelector<HTMLElement>(".site-header");
+    if (!quiz || !header) return;
+    const measureHeader = () => quiz.style.setProperty("--quick-header-height", `${header.getBoundingClientRect().height}px`);
+    const observer = new ResizeObserver(measureHeader);
+    observer.observe(header);
+    measureHeader();
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
     if (previousStep.current === step) return;
     previousStep.current = step;
     if (!window.matchMedia("(max-width: 720px)").matches) return;
@@ -292,8 +303,10 @@ export function HomeQuickEstimate({
   useEffect(() => {
     const quiz = quizRef.current;
     const choices = largeChoicesRef.current;
-    if (!quiz || !choices || (step !== 0 && step !== 2) || (isHome && step === 0)) return;
-    const heading = quiz.querySelector<HTMLElement>(`.${styles.heading}`);
+    if (!quiz || !choices || (step !== 0 && step !== 2)) return;
+    // Include the catalogue link above the first question's choices in the available height.
+    const heading = quiz.querySelector<HTMLElement>(`.${styles.questionRow}`)
+      ?? quiz.querySelector<HTMLElement>(`.${styles.heading}`);
     const topbar = quiz.querySelector<HTMLElement>(`.${styles.topbar}`);
     const body = quiz.querySelector<HTMLElement>(`.${styles.body}`);
     const footer = quiz.querySelector<HTMLElement>(`.${styles.footer}`);
@@ -313,7 +326,8 @@ export function HomeQuickEstimate({
           - topbar.offsetHeight - heading.offsetHeight - parseFloat(headingStyle.marginBottom)
           - parseFloat(bodyStyle.paddingTop) - parseFloat(bodyStyle.paddingBottom) - footer.offsetHeight;
         // A lower bound preserves readable labels; insufficient height falls back to page scrolling.
-        const size = Math.floor(Math.max(164, Math.min(choices.clientWidth, (available - gap) / 2)));
+        const minimumChoiceSize = step === 0 ? 144 : 164;
+        const size = Math.floor(Math.max(minimumChoiceSize, Math.min(choices.clientWidth, (available - gap) / 2)));
         choices.style.setProperty("--quick-choice-size", `${size}px`);
       });
     };
@@ -550,7 +564,7 @@ export function HomeQuickEstimate({
   }, [step, matchStatus, lead, estimate, calculation, answers?.objectType, leadSource]);
 
   return (
-    <section className={`${styles.section}${fixedObjectType ? ` ${styles.scenarioSection}` : ""}${isHome ? ` ${styles.homeSection}` : ""}${isHome && step === 0 ? ` ${styles.homeFirstQuestion}` : ""}`} id="quick-estimate" aria-labelledby="quick-estimate-title">
+    <section className={`${styles.section}${step !== 4 ? ` ${styles.wizardSection}` : ""}${fixedObjectType ? ` ${styles.scenarioSection}` : ""}${isHome ? ` ${styles.homeSection}` : ""}${isHome && step === 0 ? ` ${styles.homeFirstQuestion}` : ""}`} id="quick-estimate" aria-labelledby="quick-estimate-title">
       <div className={styles.shell}>
         <div className={styles.intro}>
           <div>
@@ -591,7 +605,7 @@ export function HomeQuickEstimate({
             {step === 1 ? <>
               <div className={`${styles.heading} ${styles.equipmentHeading}`}><small>Отопитель</small><QuestionHeading>Что уже известно?</QuestionHeading><p>Если модель ещё не выбрана, оставьте тип пустым. Точные параметры уточним позже.</p></div>
               <label className={`${styles.field} ${styles.mobileEquipmentStatus}`}>
-                <span>Статус отопителя</span>
+                <span>Отопитель</span>
                 <select value={equipmentStatus ?? "installed"} onChange={(event) => {
                   setEquipmentStatus(event.target.value as EquipmentStatus);
                   trackSolutionsCalculator("start", { first_field: "equipmentStatus", source: leadSource });

@@ -66,7 +66,7 @@ test("current route cards keep headings outside spans and the explanation keeps 
     visit(source);
   }
   const html = await renderHomepage();
-  for (const heading of ["Через перекрытие и кровлю", "Через стену и по фасаду"]) assert.ok(html.includes(`<h3>${heading}</h3>`));
+  for (const heading of ["Через перекрытие и кровлю", "Через стену и по фасаду"]) assert.match(html, new RegExp(`<h3[^>]*>${heading}</h3>`));
   assert.match(html, /<h2 id="estimate-explanation-title">Что входит в предварительную цену<\/h2>/);
   assert.match(read("../components/YandexRatingBadge.tsx"), /role="group"/);
 });
