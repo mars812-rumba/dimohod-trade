@@ -1,6 +1,8 @@
 import Image from "next/image";
 
-export const YANDEX_MAPS_RATING = "4,9";
+import { yandexReviewSnapshot } from "@/lib/yandexReviews";
+
+export const YANDEX_MAPS_RATING = yandexReviewSnapshot.rating;
 
 export function YandexRatingBadge() {
   return (

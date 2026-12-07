@@ -1,4 +1,5 @@
 import scenarioFaqCatalog from "@/lib/scenarioFaqCatalog.json";
+import { yandexReviews, yandexReviewSnapshot } from "@/lib/yandexReviews";
 import { workingHoursText } from "@/lib/contactLinks";
 import { InstallationTermsSection } from "@/components/InstallationTermsSection";
 import type { Metadata } from "next";
@@ -170,44 +171,6 @@ const scenarios = [
 
 const faq = scenarioFaqCatalog["/"].items;
 
-const yandexReviews = [
-  {
-    author: "Иван Семёнович Крузенштерн",
-    date: "4 июля",
-    rating: 5,
-    summary:
-      "Отметил качество материалов, точную стыковку деталей, выбор исполнения и возможность заказать монтаж.",
-  },
-  {
-    author: "Алексей Чуб",
-    date: "28 февраля 2025",
-    rating: 5,
-    summary:
-      "Положительно оценил скорость, качество, рыночные цены и профессиональную работу замерщика.",
-  },
-  {
-    author: "Артем Богданов",
-    date: "31 марта 2025",
-    rating: 5,
-    summary:
-      "Заказывает здесь с 2018 года; отметил нестандартное изготовление, выбор AISI 304 для наружного контура и цены.",
-  },
-  {
-    author: "Евгений М.",
-    date: "6 июня",
-    rating: 5,
-    summary:
-      "Приехал без предварительной записи, получил консультацию, а заказ изготовили примерно за полчаса.",
-  },
-  {
-    author: "Глеб Борисыч",
-    date: "7 марта 2025",
-    rating: 5,
-    summary:
-      "Давно сотрудничает с компанией; положительно оценил качество, сроки выполнения и ответственность.",
-  },
-];
-
 const basePath = process.env.NEXT_BASE_PATH ?? "";
 const assetUrl = (path: string) => `${basePath}${path}`;
 
@@ -344,8 +307,8 @@ export default async function HomePage() {
               </div>
               <h2 id="reviews-title">Что пишут наши клиенты.</h2>
               <p>
-                Кратко пересказали опубликованные отзывы из карточки «Дымоход-Трейд».
-                Оригиналы и актуальный рейтинг доступны на Яндекс Картах.
+                Дословные выдержки из отзывов на Яндекс Картах.
+                Полные тексты — по ссылкам под цитатами.
               </p>
               <div
                 className={styles.reviewsRating}
@@ -359,12 +322,12 @@ export default async function HomePage() {
                       <Star key={index} size={17} fill="currentColor" />
                     ))}
                   </span>
-                  <small>47 отзывов · 89 оценок · данные на 12.08.2026</small>
+                  <small>{yandexReviewSnapshot.reviewCount} отзывов · {yandexReviewSnapshot.ratingCount} оценка · данные на {yandexReviewSnapshot.checkedOnLabel}</small>
                 </div>
               </div>
               <a
                 className={styles.reviewsLink}
-                href="https://yandex.ru/maps/org/dymokhod_treyd/1368513691/"
+                href="https://yandex.ru/maps/org/dymokhod_treyd/1368513691/reviews/"
                 target="_blank"
                 rel="noopener noreferrer"
               >
@@ -388,7 +351,7 @@ export default async function HomePage() {
                         </span>
                         <div>
                           <h3 className={styles.reviewAuthor}>{review.author}</h3>
-                          <span>{review.date}</span>
+                          <time dateTime={review.dateTime}>{review.date}</time>
                         </div>
                       </div>
                       <div
@@ -405,9 +368,11 @@ export default async function HomePage() {
                           />
                         ))}
                       </div>
-                      <p>{review.summary}</p>
+                      <blockquote className={styles.reviewQuote} cite={review.url}>
+                        <p>«{review.quote}»</p>
+                      </blockquote>
                       <a
-                        href="https://yandex.ru/maps/org/dymokhod_treyd/1368513691/reviews/"
+                        href={review.url}
                         target="_blank"
                         rel="noopener noreferrer"
                       >

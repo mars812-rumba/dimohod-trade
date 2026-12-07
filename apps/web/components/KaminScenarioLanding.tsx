@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { yandexScenarioReviews } from "@/lib/yandexReviews";
 import Link from "next/link";
 import {
   IconArrowRight as ArrowRight,
@@ -22,12 +23,6 @@ import styles from "./HomeScenarioLanding.module.css";
 
 const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? "https://dimohod-trade.pro";
 const appBasePath = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
-
-const reviews = [
-  { author: "Алексей Чуб", text: "Отметил скорость работы, качество материалов и профессиональную работу замерщика." },
-  { author: "Артем Богданов", text: "Заказывает здесь с 2018 года. Отметил нестандартное изготовление, выбор исполнения и цены." },
-  { author: "Глеб Борисыч", text: "Давно сотрудничает с компанией. Положительно оценил качество, сроки и ответственность." },
-];
 
 const inputGroups = [
   {
@@ -260,7 +255,7 @@ export function KaminScenarioLanding({ assetBasePath = "" }: { assetBasePath?: s
             <div className={styles.reviewsIntro}>
               <Image alt="" aria-hidden height={52} src={`${assetBasePath}/images/home/yandex-maps-icon-user-v6.png`} width={52} />
               <h2 id="kamin-reviews-title">Отзывы клиентов на Яндекс Картах</h2>
-              <p className={styles.reviewsNote}>Краткое содержание отзывов. Оригиналы смотрите на Яндекс Картах.</p>
+              <p className={styles.reviewsNote}>Дословные выдержки из отзывов о компании. Полные тексты по ссылкам под цитатами.</p>
               <div className={styles.rating} aria-label={`Рейтинг ${YANDEX_MAPS_RATING} из 5`}>
                 <strong>{YANDEX_MAPS_RATING}</strong>
                 <span>{Array.from({ length: 5 }, (_, index) => <Star aria-hidden key={index} size={18} />)}</span>
@@ -269,12 +264,14 @@ export function KaminScenarioLanding({ assetBasePath = "" }: { assetBasePath?: s
                 Все отзывы <ExternalLink aria-hidden size={16} />
               </a>
             </div>
-            <div className={styles.reviewRail} aria-label="Краткие пересказы отзывов" role="region" tabIndex={0}>
-              {reviews.map((review) => (
+            <div className={styles.reviewRail} aria-label="Цитаты из отзывов клиентов" role="region" tabIndex={0}>
+              {yandexScenarioReviews.map((review) => (
                 <article key={review.author}>
                   <span aria-hidden>{Array.from({ length: 5 }, (_, index) => <Star key={index} size={15} />)}</span>
-                  <p>{review.text}</p>
+                  <blockquote cite={review.url}><p>«{review.quote}»</p></blockquote>
                   <strong>{review.author}</strong>
+                  <time dateTime={review.dateTime}>{review.date}</time>
+                  <a href={review.url} rel="noopener noreferrer" target="_blank">Оригинал на Яндекс Картах <ExternalLink aria-hidden size={14} /></a>
                 </article>
               ))}
             </div>

@@ -1978,7 +1978,7 @@
   line-height: 1.25;
 }
 
-.reviewHeader > div span {
+.reviewHeader > div time {
   color: #52656c;
   font-size: 12px;
 }
@@ -1999,12 +1999,17 @@
   margin-top: 24px;
 }
 
-.reviewCard > p {
+.reviewQuote {
   margin: 22px 0 28px;
   color: #344950;
   font-size: 16px;
   line-height: 1.65;
   text-wrap: pretty;
+}
+
+.reviewQuote > p {
+  margin: 0;
+  white-space: pre-line;
 }
 
 .reviewCard > a {
