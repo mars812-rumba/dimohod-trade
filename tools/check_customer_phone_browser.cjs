@@ -1,0 +1,101 @@
+const { chromium } = require(process.env.PLAYWRIGHT_MODULE || "playwright");
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+
+(async () => {
+  const base = process.env.CUSTOMER_PHONES_BASE_URL || "http://127.0.0.1:3138";
+  assert.ok(["localhost", "127.0.0.1"].includes(new URL(base).hostname));
+  const browser = await chromium.launch({ headless: true, args: ["--no-sandbox"],
+    ...(process.env.BROWSER_EXECUTABLE ? { executablePath: process.env.BROWSER_EXECUTABLE } : {}) });
+  try {
+    const context = await browser.newContext({ viewport: { width: 360, height: 900 }, serviceWorkers: "block" });
+    await context.addInitScript(() => { try { localStorage.setItem("dimohod_analytics_consent_v1", "declined"); } catch {} });
+    await context.route("**/*", route => {
+      const url = new URL(route.request().url());
+      return ["localhost", "127.0.0.1"].includes(url.hostname) || !url.protocol.startsWith("http") ? route.continue() : route.abort();
+    });
+    const marker = await (await context.request.get(`${base}/api/v1/customer-inquiries-test-preview`)).json();
+    assert.equal(marker.isolated_customer_inquiries_preview, true);
+    assert.equal((await context.request.get(`${base}/api/v1/admin/customers`)).status(), 401);
+    await context.addCookies([{ name: "dimohod_admin_session", value: marker.admin_session, url: base, httpOnly: true, sameSite: "Lax" }]);
+    const page = await context.newPage();
+    const errors = [];
+    page.on("pageerror", error => errors.push(error.message));
+    await page.goto(`${base}/admin/customers`);
+    const card = page.getByRole("article").filter({ has: page.getByRole("heading", { name: "Заявка и смета", exact: true }) });
+    await card.waitFor();
+    const customers = async () => (await (await context.request.get(`${base}/api/v1/admin/customers`)).json()).items;
+    const before = (await customers()).find(item => item.name === "Заявка и смета");
+    const url = `${base}/api/v1/admin/customers/${before.id}/phone`;
+    const phone = card.getByLabel("Номер телефона", { exact: true });
+    const edit = () => card.getByRole("button", { name: /^Редактировать телефон:/ }).click();
+    const save = () => card.getByRole("button", { name: "Сохранить", exact: true }).click();
+    await edit();
+    await phone.fill("+79211112233");
+    await card.getByRole("button", { name: "Отмена", exact: true }).click();
+    assert.equal(await phone.count(), 0);
+    assert.deepEqual((await customers()).find(item => item.id === before.id).contacts, before.contacts);
+    await edit();
+    await phone.fill("123");
+    await save();
+    await card.getByRole("alert").waitFor();
+    assert.equal(await phone.inputValue(), "123");
+    await phone.fill("8 (921) 111-22-33");
+    for (const width of [360, 1280]) {
+      await page.setViewportSize({ width, height: 900 });
+      await phone.scrollIntoViewIfNeeded();
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
+      const box = await phone.boundingBox();
+      assert.ok(box.height >= 44 && box.x >= 0 && box.x + box.width <= width);
+      fs.mkdirSync(".codex-telegram/customer-phone-check", { recursive: true });
+      await page.screenshot({ path: `.codex-telegram/customer-phone-check/editor-${width}.png`, fullPage: true });
+    }
+    await save();
+    await card.locator('a[href="tel:+79211112233"]').waitFor();
+    let updated = (await customers()).find(item => item.id === before.id);
+    assert.deepEqual(updated.estimates, before.estimates);
+    assert.deepEqual(updated.inquiries, before.inquiries);
+    assert.equal(updated.name, before.name);
+    assert.deepEqual(updated.contacts.filter(item => item.method !== "phone"), before.contacts.filter(item => item.method !== "phone"));
+    await page.reload();
+    await card.locator('a[href="tel:+79211112233"]').waitFor();
+    await edit();
+    await phone.fill("+79212223344");
+    await phone.press("Escape");
+    assert.equal(await phone.count(), 0);
+    await edit();
+    assert.equal(await phone.inputValue(), "+79211112233");
+    await context.route("**/api/v1/admin/customers/*/phone", route => route.abort("failed"));
+    await phone.fill("+79212223344");
+    await save();
+    await card.getByRole("alert").waitFor();
+    assert.equal(await phone.inputValue(), "+79212223344");
+    await context.unroute("**/api/v1/admin/customers/*/phone");
+    const conflict = await context.request.patch(url, { data: { phone: "+79213334455", expected_phone: "+79211112233" } });
+    assert.equal(conflict.status(), 200);
+    await save();
+    await card.getByRole("alert").filter({ hasText: "Телефон уже изменён" }).waitFor();
+    assert.equal(await phone.inputValue(), "+79212223344");
+    await page.reload();
+    await card.locator('a[href="tel:+79213334455"]').waitFor();
+    await edit();
+    await phone.fill("");
+    await phone.press("Enter");
+    await card.getByRole("button", { name: "Добавить телефон", exact: true }).waitFor();
+    await page.reload();
+    await card.getByRole("button", { name: "Добавить телефон", exact: true }).click();
+    await phone.fill("+79214445566");
+    await save();
+    await card.locator('a[href="tel:+79214445566"]').waitFor();
+    await edit();
+    await phone.fill("+79215556677");
+    await context.clearCookies();
+    await save();
+    await card.getByRole("alert").filter({ hasText: "Сессия истекла" }).waitFor();
+    assert.equal(await phone.inputValue(), "+79215556677");
+    assert.deepEqual(errors, []);
+    console.log("PASS: phone editing, cancel/Escape, normalization, validation, save/reload, clear/add, network error, conflict, session expiry, call link, unchanged estimates, 360/1280px");
+  } finally {
+    await browser.close();
+  }
+})().catch(error => { console.error(error); process.exitCode = 1; });

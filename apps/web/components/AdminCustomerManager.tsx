@@ -17,6 +17,7 @@ import { FormEvent, useEffect, useRef, useState } from "react";
 import styles from "./AdminCustomerManager.module.css";
 import { LeadNotes } from "./LeadNotes";
 import { CustomerNameEditor } from "./CustomerNameEditor";
+import { CustomerPhoneEditor } from "./CustomerPhoneEditor";
 import { CustomerDeleteButton } from "./CustomerDeleteButton";
 
 type CustomerContact = {
@@ -219,6 +220,12 @@ export function AdminCustomerManager() {
       ? { ...customer, name, updated_at: updatedAt } : customer));
   }
 
+  function updatePhone(customerId: string, contacts: CustomerContact[], updatedAt: string) {
+    setCustomers(current => current.map(customer => customer.id === customerId
+      ? { ...customer, contacts, updated_at: updatedAt } : customer));
+    setMessage("Телефон в карточке обновлён");
+  }
+
   return (
     <main className={styles.shell}>
       <nav className={styles.topbar} aria-label="Навигация администратора">
@@ -280,12 +287,19 @@ export function AdminCustomerManager() {
                 <CustomerNameEditor customerId={customer.id} name={customer.name || ""}
                   onSaved={(name, updatedAt) => updateName(customer.id, name, updatedAt)} />
                 <div className={styles.contacts}>
-                  {customer.contacts.map((contact) => (
+                  {!customer.contacts.some(contact => contact.method === "phone") ?
+                    <CustomerPhoneEditor customerId={customer.id} phone=""
+                      onSaved={(contacts, updatedAt) => updatePhone(customer.id, contacts, updatedAt)} /> : null}
+                  {customer.contacts.map((contact) => contact.method === "phone" ? (
+                    <CustomerPhoneEditor customerId={customer.id} phone={contact.value}
+                      key={`${contact.method}-${contact.value}`}
+                      onSaved={(contacts, updatedAt) => updatePhone(customer.id, contacts, updatedAt)} />
+                  ) : (
                     <a
                       href={contactHref(contact)}
                       key={`${contact.method}-${contact.value}`}
-                      rel={contact.method === "phone" || contact.method === "max" ? undefined : "noreferrer"}
-                      target={contact.method === "phone" || contact.method === "max" ? undefined : "_blank"}
+                      rel={contact.method === "max" ? undefined : "noreferrer"}
+                      target={contact.method === "max" ? undefined : "_blank"}
                     >
                       <ContactIcon method={contact.method} /> {contact.method === "max" ? "MAX · " : ""}{contact.value}
                     </a>

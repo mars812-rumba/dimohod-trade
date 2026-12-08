@@ -52,6 +52,63 @@ class CustomerNameConflictError(Exception):
     pass
 
 
+class CustomerPhoneConflictError(Exception):
+    pass
+
+
+def normalize_customer_phone(phone: str) -> str:
+    phone = phone.strip()
+    if not phone:
+        return ""
+    if not re.fullmatch(r"\+?[0-9\s()\-]{7,40}", phone):
+        raise ValueError("Проверьте номер телефона")
+    digits = re.sub(r"\D", "", phone)
+    if not 7 <= len(digits) <= 15 or not digits.strip("0"):
+        raise ValueError("Номер телефона должен содержать от 7 до 15 цифр")
+    if len(digits) == 11 and digits.startswith("8"):
+        digits = "7" + digits[1:]
+    elif len(digits) == 10 and not phone.startswith("+"):
+        digits = "7" + digits
+    return ("+" if phone.startswith("+") or len(digits) > 10 else "") + digits
+
+
+def update_customer_phone(
+    storage_root: str | Path, customer_id: str, phone: str, expected_phone: str,
+) -> dict[str, Any]:
+    phone = normalize_customer_phone(phone)
+    with customer_lock(storage_root, customer_id) as path:
+        customer = json.loads(path.read_text(encoding="utf-8"))
+        contacts = customer.get("contacts", [])
+        phones = [item for item in contacts if item.get("method") == "phone"]
+        if (expected_phone and not any(item.get("value") == expected_phone for item in phones)
+                or not expected_phone and phones):
+            raise CustomerPhoneConflictError("Customer phone changed in another session")
+        previous_key = canonical_contact("phone", expected_phone) if expected_phone else None
+        updated_contacts = []
+        inserted = False
+        for item in contacts:
+            if item.get("method") == "phone" and canonical_contact("phone", item["value"]) == previous_key:
+                if phone and not inserted:
+                    updated_contacts.append({"method": "phone", "value": phone})
+                    inserted = True
+            else:
+                updated_contacts.append(item)
+        if phone and not inserted:
+            updated_contacts.append({"method": "phone", "value": phone})
+        overrides = dict(customer.get("phone_overrides", {}))
+        if previous_key:
+            for key, value in overrides.items():
+                if value and canonical_contact("phone", value) == previous_key:
+                    overrides[key] = phone
+            overrides[previous_key] = phone
+        now = datetime.now(UTC).isoformat()
+        changes = {"contacts": updated_contacts, "phone_overrides": overrides,
+                   "phone_updated_at": now, "updated_at": now}
+        customer.update(changes)
+        write_customer(path, customer)
+    return {"contacts": updated_contacts, "updated_at": now}
+
+
 def update_customer_name(
     storage_root: str | Path, customer_id: str, name: str, expected_name: str,
 ) -> dict[str, str]:
@@ -128,11 +185,14 @@ def _upsert_customer(
         customer["name"] = name
         customer["name_source"] = "auto"
     customer["updated_at"] = now if envelope is not None else max(customer.get("updated_at", ""), created_at)
-    if not any(
-        item.get("method") == contact_method and item.get("value") == contact
+    saved_contact = contact
+    if contact_method == "phone":
+        saved_contact = customer.get("phone_overrides", {}).get(canonical_contact("phone", contact), contact)
+    if saved_contact and not any(
+        item.get("method") == contact_method and item.get("value") == saved_contact
         for item in customer["contacts"]
     ):
-        customer["contacts"].append({"method": contact_method, "value": contact})
+        customer["contacts"].append({"method": contact_method, "value": saved_contact})
     if envelope is not None:
         summary = estimate_summary(lead_id, created_at, envelope)
         customer["estimates"] = [

@@ -10,15 +10,20 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from app.core.config import settings
 from app.modules.boms.dependencies import require_bom_admin
+from app.modules.leads.customer_deletion import (
+    CustomerDeletionConflict,
+    delete_customer,
+    deletion_preview,
+    restore_customer,
+)
 from app.modules.leads.customers import (
     CustomerNameConflictError,
+    CustomerPhoneConflictError,
     list_customers,
     update_customer_name,
+    update_customer_phone,
 )
 from app.modules.leads.notes import NotesConflictError, write_notes
-from app.modules.leads.customer_deletion import (
-    CustomerDeletionConflict, delete_customer, deletion_preview, restore_customer,
-)
 
 router = APIRouter(dependencies=[Depends(require_bom_admin)])
 
@@ -32,6 +37,12 @@ class CustomerNotesUpdate(BaseModel):
 class CustomerNameUpdate(BaseModel):
     name: str = Field(max_length=100)
     expected_name: str = Field(max_length=100)
+    model_config = ConfigDict(extra="forbid")
+
+
+class CustomerPhoneUpdate(BaseModel):
+    phone: str = Field(max_length=40)
+    expected_phone: str = Field(max_length=160)
     model_config = ConfigDict(extra="forbid")
 
 
@@ -95,6 +106,30 @@ def rename_customer(
         raise HTTPException(
             status_code=409, detail="Имя уже изменено в другой вкладке. Обновите список клиентов.",
         ) from exc
+    response.headers["Cache-Control"] = "no-store"
+    return result
+
+
+@router.patch("/{customer_id}/phone")
+def edit_customer_phone(
+    customer_id: str, payload: CustomerPhoneUpdate, response: Response,
+) -> dict:
+    if not re.fullmatch(r"[a-f0-9]{32}", customer_id):
+        raise HTTPException(status_code=404, detail="Клиент не найден")
+    try:
+        result = update_customer_phone(
+            settings.media_storage_dir, customer_id, payload.phone, payload.expected_phone,
+        )
+    except FileNotFoundError as exc:
+        raise HTTPException(status_code=404, detail="Клиент не найден") from exc
+    except CustomerPhoneConflictError as exc:
+        raise HTTPException(409, "Телефон уже изменён в другой вкладке. Обновите список клиентов.") from exc
+    except json.JSONDecodeError as exc:
+        raise HTTPException(503, "Не удалось прочитать карточку клиента. Обновите список.") from exc
+    except ValueError as exc:
+        raise HTTPException(422, "Проверьте номер телефона: от 7 до 15 цифр.") from exc
+    except OSError as exc:
+        raise HTTPException(503, "Не удалось сохранить телефон. Попробуйте ещё раз.") from exc
     response.headers["Cache-Control"] = "no-store"
     return result
 

@@ -232,6 +232,10 @@
   gap: 7px 16px;
 }
 
+.customerPhoneEditor { flex: 1 1 220px; max-width: 100%; margin-bottom: 0; }
+.phoneHeading { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.phoneHeading a { overflow-wrap: anywhere; min-width: 0; }
+
 .contacts a {
   display: inline-flex;
   min-height: 30px;
