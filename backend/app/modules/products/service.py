@@ -445,7 +445,7 @@ async def list_compatible_tube_skus(
 async def list_products(
     session: AsyncSession,
     *,
-    limit: int = 48,
+    limit: int | None = 48,
     offset: int = 0,
     product_kind: str | None = None,
     category_slug: str | None = None,
@@ -540,7 +540,7 @@ async def list_products(
         policy = prepare_publication_policy(product)
         if any(policy.sku_ready(sku) for sku in product.skus):
             products.append(product)
-    return products[offset : offset + limit], len(products)
+    return products[offset : offset + limit if limit is not None else None], len(products)
 
 
 async def list_product_kind_filters(session: AsyncSession) -> list[tuple[str, int]]:

@@ -378,6 +378,27 @@ export async function getProducts({
   return (await response.json()) as ProductListResponse;
 }
 
+export type SandwichOfferSelection = Pick<NonNullable<Parameters<typeof getProducts>[0]>,
+  "length" | "material" | "steelGrade" | "outerMaterial" | "outerSteelGrade">;
+
+export async function getSandwichOffers(
+  diameters: string[],
+  selection: SandwichOfferSelection,
+): Promise<ProductListResponse> {
+  const params = new URLSearchParams();
+  for (const diameter of diameters) params.append("diameter", diameter);
+  if (selection.length) params.set("length_mm", selection.length);
+  if (selection.material) params.set("material", selection.material);
+  if (selection.steelGrade) params.set("steel_grade", selection.steelGrade);
+  if (selection.outerMaterial) params.set("outer_material", selection.outerMaterial);
+  if (selection.outerSteelGrade) params.set("outer_steel_grade", selection.outerSteelGrade);
+  const response = await fetch(`${apiBaseUrl}/api/v1/products/sandwich-offers?${params}`, {
+    cache: "no-store",
+  });
+  if (!response.ok) throw new Error("Failed to load sandwich offers");
+  return (await response.json()) as ProductListResponse;
+}
+
 export async function getCompatibleProducts(
   productSlug: string,
   skuReference: string,

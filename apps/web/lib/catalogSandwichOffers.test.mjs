@@ -7,10 +7,10 @@ const offers = read("../components/CatalogSandwichOffers.tsx");
 const category = read("../components/CatalogCategoryView.tsx");
 
 test("pilot uses actual filtered offers and exact selected variant URLs, not fixed prices", () => {
-  assert.match(offers, /category: "sendvich-truby"/);
+  assert.match(offers, /getSandwichOffers\(selected, selection\)/);
   assert.match(offers, /ordered\.includes\(d\)/);
   assert.match(offers, /\.slice\(0, 6\)/);
-  assert.match(offers, /\.\.\.selection/);
+  assert.doesNotMatch(offers, /Promise\.all|getProducts\(/);
   assert.match(offers, /productSelectionPath\(item\.slug, item, item\.selected_sku\)/);
   assert.match(offers, /format\(Number\(item\.price_rub\)\)/);
   assert.match(offers, /Number\.isFinite/);
@@ -34,4 +34,6 @@ test("pilot stays on the base sandwich category, retaining filters and existing 
   assert.match(category, /<CatalogVariantFilters/);
   assert.match(category, /<CatalogProductCard/);
   assert.match(category, /"sandwich-filters" : undefined/);
+  assert.ok(category.indexOf("<CatalogSandwichOffers") < category.indexOf("<CatalogVariantFilters"));
+  assert.match(category, /!showSandwichContent \? <div className="catalog-result-count"/);
 });

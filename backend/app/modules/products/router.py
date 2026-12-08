@@ -1,5 +1,6 @@
 from decimal import Decimal, InvalidOperation
 from time import perf_counter
+from typing import Annotated
 from urllib.parse import parse_qs, urlparse
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
@@ -566,89 +567,30 @@ async def compatible_items_for_sku(
     ]
 
 
-@router.get("", response_model=ProductListResponse)
-async def read_products(
-    response: Response,
-    limit: int = Query(default=48, ge=1, le=96),
-    offset: int = Query(default=0, ge=0),
-    product_kind: str | None = Query(default=None, min_length=1, max_length=64),
-    category: str | None = Query(default=None, min_length=1, max_length=180),
-    q: str | None = Query(default=None, min_length=1, max_length=120),
-    diameter: str | None = Query(default=None, pattern=r"^(?:\d+:\d*|\d*:\d+)$"),
-    steel_grade: str | None = Query(default=None, min_length=1, max_length=32),
-    material: str | None = Query(default=None, min_length=1, max_length=32),
-    outer_steel_grade: str | None = Query(default=None, min_length=1, max_length=32),
-    outer_material: str | None = Query(default=None, min_length=1, max_length=32),
-    length_mm: int | None = Query(default=None, ge=0, le=100000),
-    wall_thickness_mm: Decimal | None = Query(default=None, ge=0, le=100),
-    outer_wall_thickness_mm: Decimal | None = Query(default=None, ge=0, le=100),
-    angle_deg: int | None = Query(default=None, ge=0, le=360),
-    insulation_mm: int | None = Query(default=None, ge=0, le=10000),
-    contour: str | None = Query(default=None, min_length=1, max_length=32),
-    base_size: str | None = Query(default=None, min_length=1, max_length=32),
-    execution: str | None = Query(default=None, min_length=1, max_length=32),
-    preferred_diameter: str | None = Query(default=None, pattern=r"^(?:\d+:\d*|\d*:\d+)$"),
-    preferred_steel_grade: str | None = Query(default=None, min_length=1, max_length=32),
-    preferred_material: str | None = Query(default=None, min_length=1, max_length=32),
-    preferred_outer_steel_grade: str | None = Query(default=None, min_length=1, max_length=32),
-    preferred_outer_material: str | None = Query(default=None, min_length=1, max_length=32),
-    session: AsyncSession = Depends(get_db),
-) -> ProductListResponse:
-    cache_field = catalog_cache_field(
-        "products",
-        limit=limit,
-        offset=offset,
-        product_kind=product_kind,
-        category=category,
-        q=q,
-        diameter=diameter,
-        steel_grade=steel_grade,
-        material=material,
-        outer_steel_grade=outer_steel_grade,
-        outer_material=outer_material,
-        length_mm=length_mm,
-        wall_thickness_mm=wall_thickness_mm,
-        outer_wall_thickness_mm=outer_wall_thickness_mm,
-        angle_deg=angle_deg,
-        insulation_mm=insulation_mm,
-        contour=contour,
-        base_size=base_size,
-        execution=execution,
-        preferred_diameter=preferred_diameter,
-        preferred_steel_grade=preferred_steel_grade,
-        preferred_material=preferred_material,
-        preferred_outer_steel_grade=preferred_outer_steel_grade,
-        preferred_outer_material=preferred_outer_material,
-    )
-    cached = await get_catalog_cache(cache_field)
-    if isinstance(cached, dict):
-        response.headers["X-Catalog-Cache"] = "HIT"
-        return ProductListResponse.model_validate(cached)
-
-    diameter_mm, outer_diameter_mm = parse_diameter_filter(diameter)
-    preferred_diameter_mm, preferred_outer_diameter_mm = parse_diameter_filter(preferred_diameter)
-    products, total = await list_products(
-        session,
-        limit=limit,
-        offset=offset,
-        product_kind=product_kind,
-        category_slug=category,
-        search=q,
-        diameter_mm=diameter_mm,
-        outer_diameter_mm=outer_diameter_mm,
-        steel_grade=steel_grade,
-        material=material,
-        outer_steel_grade=outer_steel_grade,
-        outer_material=outer_material,
-        length_mm=length_mm,
-        wall_thickness_mm=wall_thickness_mm,
-        outer_wall_thickness_mm=outer_wall_thickness_mm,
-        angle_deg=angle_deg,
-        insulation_mm=insulation_mm,
-        contour=contour,
-        base_size=base_size,
-        execution=execution,
-    )
+def build_product_list_items(
+    products: list[Product],
+    *,
+    diameter_mm: int | None = None,
+    outer_diameter_mm: int | None = None,
+    steel_grade: str | None = None,
+    material: str | None = None,
+    outer_steel_grade: str | None = None,
+    outer_material: str | None = None,
+    length_mm: int | None = None,
+    wall_thickness_mm: Decimal | None = None,
+    outer_wall_thickness_mm: Decimal | None = None,
+    angle_deg: int | None = None,
+    insulation_mm: int | None = None,
+    contour: str | None = None,
+    base_size: str | None = None,
+    execution: str | None = None,
+    preferred_diameter_mm: int | None = None,
+    preferred_outer_diameter_mm: int | None = None,
+    preferred_steel_grade: str | None = None,
+    preferred_material: str | None = None,
+    preferred_outer_steel_grade: str | None = None,
+    preferred_outer_material: str | None = None,
+) -> list[ProductListItem]:
     items: list[ProductListItem] = []
 
     for product in products:
@@ -784,8 +726,164 @@ async def read_products(
                 else None,
             )
         )
+    return items
+
+
+@router.get("", response_model=ProductListResponse)
+async def read_products(
+    response: Response,
+    limit: int = Query(default=48, ge=1, le=96),
+    offset: int = Query(default=0, ge=0),
+    product_kind: str | None = Query(default=None, min_length=1, max_length=64),
+    category: str | None = Query(default=None, min_length=1, max_length=180),
+    q: str | None = Query(default=None, min_length=1, max_length=120),
+    diameter: str | None = Query(default=None, pattern=r"^(?:\d+:\d*|\d*:\d+)$"),
+    steel_grade: str | None = Query(default=None, min_length=1, max_length=32),
+    material: str | None = Query(default=None, min_length=1, max_length=32),
+    outer_steel_grade: str | None = Query(default=None, min_length=1, max_length=32),
+    outer_material: str | None = Query(default=None, min_length=1, max_length=32),
+    length_mm: int | None = Query(default=None, ge=0, le=100000),
+    wall_thickness_mm: Decimal | None = Query(default=None, ge=0, le=100),
+    outer_wall_thickness_mm: Decimal | None = Query(default=None, ge=0, le=100),
+    angle_deg: int | None = Query(default=None, ge=0, le=360),
+    insulation_mm: int | None = Query(default=None, ge=0, le=10000),
+    contour: str | None = Query(default=None, min_length=1, max_length=32),
+    base_size: str | None = Query(default=None, min_length=1, max_length=32),
+    execution: str | None = Query(default=None, min_length=1, max_length=32),
+    preferred_diameter: str | None = Query(default=None, pattern=r"^(?:\d+:\d*|\d*:\d+)$"),
+    preferred_steel_grade: str | None = Query(default=None, min_length=1, max_length=32),
+    preferred_material: str | None = Query(default=None, min_length=1, max_length=32),
+    preferred_outer_steel_grade: str | None = Query(default=None, min_length=1, max_length=32),
+    preferred_outer_material: str | None = Query(default=None, min_length=1, max_length=32),
+    session: AsyncSession = Depends(get_db),
+) -> ProductListResponse:
+    cache_field = catalog_cache_field(
+        "products",
+        limit=limit,
+        offset=offset,
+        product_kind=product_kind,
+        category=category,
+        q=q,
+        diameter=diameter,
+        steel_grade=steel_grade,
+        material=material,
+        outer_steel_grade=outer_steel_grade,
+        outer_material=outer_material,
+        length_mm=length_mm,
+        wall_thickness_mm=wall_thickness_mm,
+        outer_wall_thickness_mm=outer_wall_thickness_mm,
+        angle_deg=angle_deg,
+        insulation_mm=insulation_mm,
+        contour=contour,
+        base_size=base_size,
+        execution=execution,
+        preferred_diameter=preferred_diameter,
+        preferred_steel_grade=preferred_steel_grade,
+        preferred_material=preferred_material,
+        preferred_outer_steel_grade=preferred_outer_steel_grade,
+        preferred_outer_material=preferred_outer_material,
+    )
+    cached = await get_catalog_cache(cache_field)
+    if isinstance(cached, dict):
+        response.headers["X-Catalog-Cache"] = "HIT"
+        return ProductListResponse.model_validate(cached)
+
+    diameter_mm, outer_diameter_mm = parse_diameter_filter(diameter)
+    preferred_diameter_mm, preferred_outer_diameter_mm = parse_diameter_filter(preferred_diameter)
+    products, total = await list_products(
+        session,
+        limit=limit,
+        offset=offset,
+        product_kind=product_kind,
+        category_slug=category,
+        search=q,
+        diameter_mm=diameter_mm,
+        outer_diameter_mm=outer_diameter_mm,
+        steel_grade=steel_grade,
+        material=material,
+        outer_steel_grade=outer_steel_grade,
+        outer_material=outer_material,
+        length_mm=length_mm,
+        wall_thickness_mm=wall_thickness_mm,
+        outer_wall_thickness_mm=outer_wall_thickness_mm,
+        angle_deg=angle_deg,
+        insulation_mm=insulation_mm,
+        contour=contour,
+        base_size=base_size,
+        execution=execution,
+    )
+    items = build_product_list_items(
+        products,
+        diameter_mm=diameter_mm,
+        outer_diameter_mm=outer_diameter_mm,
+        steel_grade=steel_grade,
+        material=material,
+        outer_steel_grade=outer_steel_grade,
+        outer_material=outer_material,
+        length_mm=length_mm,
+        wall_thickness_mm=wall_thickness_mm,
+        outer_wall_thickness_mm=outer_wall_thickness_mm,
+        angle_deg=angle_deg,
+        insulation_mm=insulation_mm,
+        contour=contour,
+        base_size=base_size,
+        execution=execution,
+        preferred_diameter_mm=preferred_diameter_mm,
+        preferred_outer_diameter_mm=preferred_outer_diameter_mm,
+        preferred_steel_grade=preferred_steel_grade,
+        preferred_material=preferred_material,
+        preferred_outer_steel_grade=preferred_outer_steel_grade,
+        preferred_outer_material=preferred_outer_material,
+    )
 
     result = ProductListResponse(items=items, total=total, limit=limit, offset=offset)
+    await set_catalog_cache(cache_field, result.model_dump(mode="json"))
+    response.headers["X-Catalog-Cache"] = "MISS"
+    return result
+
+
+@router.get("/sandwich-offers", response_model=ProductListResponse)
+async def read_sandwich_offers(
+    response: Response,
+    diameter: Annotated[
+        list[Annotated[str, Query(pattern=r"^\d+:\d+$")]],
+        Query(min_length=1, max_length=6),
+    ],
+    session: Annotated[AsyncSession, Depends(get_db)],
+    steel_grade: str | None = Query(default=None, min_length=1, max_length=32),
+    material: str | None = Query(default=None, min_length=1, max_length=32),
+    outer_steel_grade: str | None = Query(default=None, min_length=1, max_length=32),
+    outer_material: str | None = Query(default=None, min_length=1, max_length=32),
+    length_mm: int | None = Query(default=None, ge=0, le=100000),
+) -> ProductListResponse:
+    diameters = list(dict.fromkeys(diameter))
+    filters = {
+        "steel_grade": steel_grade,
+        "material": material,
+        "outer_steel_grade": outer_steel_grade,
+        "outer_material": outer_material,
+        "length_mm": length_mm,
+    }
+    cache_field = catalog_cache_field("sandwich-offers", diameters=diameters, **filters)
+    cached = await get_catalog_cache(cache_field)
+    if isinstance(cached, dict):
+        response.headers["X-Catalog-Cache"] = "HIT"
+        return ProductListResponse.model_validate(cached)
+
+    products, _ = await list_products(
+        session, category_slug="sendvich-truby", limit=None, **filters
+    )
+    items = []
+    for diameter_key in diameters:
+        diameter_mm, outer_diameter_mm = parse_diameter_filter(diameter_key)
+        offers = build_product_list_items(
+            products,
+            diameter_mm=diameter_mm,
+            outer_diameter_mm=outer_diameter_mm,
+            **filters,
+        )
+        items.extend(offers[:1])
+    result = ProductListResponse(items=items, total=len(items), limit=len(diameters), offset=0)
     await set_catalog_cache(cache_field, result.model_dump(mode="json"))
     response.headers["X-Catalog-Cache"] = "MISS"
     return result

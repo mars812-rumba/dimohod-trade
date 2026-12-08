@@ -297,15 +297,28 @@ export async function CatalogCategoryView({
               <p className="eyebrow">{seoPage ? "Подборка" : "Категория"}</p>
               <h1 className="product-title">{seoPage?.h1 ?? categoryHeading}</h1>
             </div>
-            <div className="catalog-result-count">
+            {!showSandwichContent ? <div className="catalog-result-count">
               <strong>{productResponse.total}</strong><span>семейств найдено</span>
-            </div>
+            </div> : null}
           </div>
           {terminationHelp ? <CatalogTerminationHelp help={terminationHelp} products={terminationProducts} /> : intro ? (
-            <p className="lead catalog-category-description">{intro}</p>
+            <p className="lead catalog-category-description">{showSandwichContent ? "Сравните диаметры, длину и материалы сэндвич-труб. Откройте нужное исполнение или уточните параметры в фильтрах." : intro}</p>
           ) : null}
 
           {showSingleWallContent ? <CatalogSingleWallOffers /> : null}
+
+          {showSandwichContent ? (
+            <CatalogSandwichOffers
+              diameters={availableFilters.diameters.map(item => item.value)}
+              selection={{
+                length: defaultLength,
+                material: preferredMaterial,
+                steelGrade: preferredSteel,
+                outerMaterial: preferredOuterMaterial,
+                outerSteelGrade: preferredOuterSteel,
+              }}
+            />
+          ) : null}
 
           {relatedSeoPages.length ? (
             <nav className="catalog-seo-links" aria-label="Популярные подборки">
@@ -353,19 +366,6 @@ export async function CatalogCategoryView({
             </form>
           </details>
 
-          {showSandwichContent ? (
-            <CatalogSandwichOffers
-              diameters={availableFilters.diameters.map(item => item.value)}
-              selection={{
-                length: defaultLength,
-                material: preferredMaterial,
-                steelGrade: preferredSteel,
-                outerMaterial: preferredOuterMaterial,
-                outerSteelGrade: preferredOuterSteel,
-              }}
-            />
-          ) : null}
-
           {productResponse.items.length ? (
             <div className="catalog-products-grid">
               {productResponse.items.map((product) => (
@@ -409,6 +409,7 @@ export async function CatalogCategoryView({
           {showSandwichContent ? (
             <section className="catalog-selection-help" aria-labelledby="sandwich-selection-title">
               <h2 id="sandwich-selection-title">Что проверить перед покупкой сэндвич-трубы</h2>
+              {description ? <p>{description}</p> : null}
               <p>Обозначение d/D показывает внутренний и наружный диаметры. Сверьте параметры подключения с паспортом отопителя; затем выберите длину и исполнение трубы.</p>
               <dl>
                 <div><dt>Диаметры d/D в каталоге</dt><dd>{availableFilters.diameters.map((item) => item.label).join(", ") || "Уточняются"}</dd></div>

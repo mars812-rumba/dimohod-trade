@@ -5,7 +5,7 @@
 .help { flex-shrink: 0; padding: 12px 16px; background: var(--text, #17262b); color: #fff; font-size: 16px; font-weight: 700; text-decoration: none; }
 .help:hover { background: #25424c; }
 .scroll { position: relative; overflow-x: auto; border: 1px solid var(--border, #d7dee0); background: #fff; }
-.mobileHint { display: none; }
+.mobileLabel { display: none; }
 .table { width: 100%; border-collapse: collapse; font-size: 15px; line-height: 1.45; }
 .table th, .table td { padding: 14px 16px; text-align: left; vertical-align: middle; border-bottom: 1px solid var(--border, #d7dee0); }
 .table thead th { background: var(--surface, #f3f6f6); font-weight: 700; }
@@ -21,6 +21,15 @@
   .heading { flex-direction: column; align-items: stretch; gap: 16px; }
   .heading h2 { font-size: 22px; }
   .help { align-self: flex-start; }
-  .table { min-width: 760px; }
-  .mobileHint { display: block; margin: 0 0 12px; font-size: 15px; line-height: 1.45; }
+  .scroll { overflow: visible; border: 0; background: transparent; }
+  .table, .table tbody { display: block; }
+  .table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .table tbody tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 12px; margin-bottom: 12px; padding: 16px; border: 1px solid var(--border, #d7dee0); background: #fff; }
+  .table tbody th, .table tbody td { display: flex; justify-content: space-between; gap: 12px; grid-column: 1 / -1; padding: 0; border: 0; white-space: normal; overflow-wrap: anywhere; }
+  .mobileLabel { display: inline; flex-shrink: 0; color: var(--muted, #52636a); font-size: 13px; font-weight: 400; }
+  .table tbody th { align-items: baseline; margin-bottom: 4px; font-size: 20px; }
+  .table tbody .price { grid-column: 1; display: block; align-self: center; margin-top: 8px; font-size: 20px; }
+  .price .mobileLabel { display: block; }
+  .table tbody .action { grid-column: 2; align-self: end; margin-top: 8px; }
+  .action a { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 10px 12px; background: var(--text, #17262b); color: #fff; text-decoration: none; }
 }

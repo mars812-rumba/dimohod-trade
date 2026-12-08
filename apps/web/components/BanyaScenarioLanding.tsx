@@ -14,6 +14,7 @@ import {
 } from "@tabler/icons-react";
 import { banyaScenario } from "@/lib/scenarioPages";
 import { HomeQuickEstimate } from "./HomeQuickEstimate";
+import { BanyaReadyKits } from "./BanyaReadyKits";
 import { HomeWorksShowcase } from "./HomeWorksShowcase";
 import { LeadForm } from "./LeadForm";
 import { SolutionTrustSections } from "./SolutionTrustSections";
@@ -119,7 +120,7 @@ export function BanyaScenarioLanding({ assetBasePath = "" }: { assetBasePath?: s
                 <a className={styles.primaryButton} href="#quick-estimate">
                   Рассчитать дымоход <ArrowRight aria-hidden size={18} />
                 </a>
-                <a className={styles.secondaryButton} href="#help-with-selection">Оставить заявку</a>
+                <a className={styles.secondaryButton} href="#banya-ready-kits">Посмотреть составы и цены</a>
               </div>
             </div>
             <div className={styles.heroMedia}>
@@ -143,6 +144,10 @@ export function BanyaScenarioLanding({ assetBasePath = "" }: { assetBasePath?: s
             <div><strong>Проверка менеджером</strong><span>перед оформлением заказа</span></div>
           </div>
         </section>
+
+        <div className={styles.shell}>
+          <BanyaReadyKits />
+        </div>
 
         <HomeQuickEstimate
           assetBasePath={assetBasePath}

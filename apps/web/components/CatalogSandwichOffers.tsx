@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { getProducts, type ProductListItem } from "@/lib/api";
+import { getSandwichOffers, type ProductListItem, type SandwichOfferSelection } from "@/lib/api";
 import { steelWithThicknessLabel } from "@/lib/productLabels";
 import { productSelectionPath } from "@/lib/productUrls";
 import styles from "./CatalogSandwichOffers.module.css";
@@ -22,19 +22,14 @@ export async function CatalogSandwichOffers({
   selection,
 }: {
   diameters: string[];
-  selection: Pick<NonNullable<Parameters<typeof getProducts>[0]>, "length" | "material" | "steelGrade" | "outerMaterial" | "outerSteelGrade">;
+  selection: SandwichOfferSelection;
 }) {
   // Examples, not a sales/popularity ranking. Only request existing diameters.
   const ordered = [...new Set(diameters)].sort((a, b) => Number(a.split(":")[0]) - Number(b.split(":")[0]));
-  const wanted = ["115:215", "120:220", "150:250", "180:280", "200:300", "250:350"];
+  const wanted = ["115:215", "150:250", "120:220", "180:280", "200:300", "250:350"];
   const selected = [...wanted.filter(d => ordered.includes(d)), ...ordered.filter(d => !wanted.includes(d))].slice(0, 6);
-  const responses = await Promise.all(selected.map(diameter => getProducts({
-    category: "sendvich-truby",
-    limit: 1,
-    diameter,
-    ...selection,
-  }).catch(() => null)));
-  const offers = responses.flatMap(response => response?.items ?? [])
+  const response = selected.length ? await getSandwichOffers(selected, selection).catch(() => null) : null;
+  const offers = (response?.items ?? [])
     .filter(item => item.selected_sku && item.diameter_mm !== null && item.outer_diameter_mm !== null);
 
   return (
@@ -46,12 +41,11 @@ export async function CatalogSandwichOffers({
         </div>
         <Link className={styles.help} href="/#send-materials">Помочь с подбором</Link>
       </div>
-      {offers.length ? <p className={styles.mobileHint}>Таблицу можно прокрутить вправо, чтобы увидеть цену и ссылку на товар.</p> : null}
       {offers.length ? (
         <div className={styles.scroll} tabIndex={0} role="region" aria-label="Сравнение исполнений сэндвич-труб">
-          <table className={styles.table}>
+          <table className={styles.table} role="table">
             <caption className="sr-only">Параметры и цены конкретных исполнений сэндвич-труб</caption>
-            <thead><tr>
+            <thead role="rowgroup"><tr role="row">
               <th scope="col">Диаметры d/D</th>
               <th scope="col">Длина</th>
               <th scope="col">Внутренняя труба</th>
@@ -59,16 +53,16 @@ export async function CatalogSandwichOffers({
               <th scope="col">Цена за штуку</th>
               <th scope="col"><span className="sr-only">Переход к товару</span></th>
             </tr></thead>
-            <tbody>{offers.map(item => (
-              <tr key={item.selected_sku_id ?? `${item.slug}-${item.selected_sku}`}>
-                <th scope="row">{item.diameter_mm}/{item.outer_diameter_mm} мм</th>
-                <td>{item.length_mm !== null ? `${item.length_mm} мм` : "Уточняется"}</td>
-                <td>{contourLabel(item)}</td>
-                <td>{contourLabel(item, true)}</td>
-                <td className={styles.price}>{item.price_rub && Number.isFinite(Number(item.price_rub)) && Number(item.price_rub) > 0
+            <tbody role="rowgroup">{offers.map(item => (
+              <tr role="row" key={item.selected_sku_id ?? `${item.slug}-${item.selected_sku}`}>
+                <th scope="row" role="rowheader"><span className={styles.mobileLabel} aria-hidden="true">Диаметры d/D</span>{item.diameter_mm}/{item.outer_diameter_mm} мм</th>
+                <td role="cell"><span className={styles.mobileLabel} aria-hidden="true">Длина</span>{item.length_mm !== null ? `${item.length_mm} мм` : "Уточняется"}</td>
+                <td role="cell"><span className={styles.mobileLabel} aria-hidden="true">Внутренняя труба</span>{contourLabel(item)}</td>
+                <td role="cell"><span className={styles.mobileLabel} aria-hidden="true">Наружная труба</span>{contourLabel(item, true)}</td>
+                <td role="cell" className={styles.price}><span className={styles.mobileLabel} aria-hidden="true">Цена за штуку</span>{item.price_rub && Number.isFinite(Number(item.price_rub)) && Number(item.price_rub) > 0
                   ? new Intl.NumberFormat("ru-RU", { style: "currency", currency: "RUB", maximumFractionDigits: 2 }).format(Number(item.price_rub))
                   : "По запросу"}</td>
-                <td><Link href={productSelectionPath(item.slug, item, item.selected_sku)} aria-label={`Открыть сэндвич-трубу ${item.diameter_mm}/${item.outer_diameter_mm} мм, артикул ${item.article ?? item.selected_sku}`}>К товару</Link></td>
+                <td role="cell" className={styles.action}><Link href={productSelectionPath(item.slug, item, item.selected_sku)} aria-label={`Открыть сэндвич-трубу ${item.diameter_mm}/${item.outer_diameter_mm} мм, артикул ${item.article ?? item.selected_sku}`}>К товару</Link></td>
               </tr>
             ))}</tbody>
           </table>
