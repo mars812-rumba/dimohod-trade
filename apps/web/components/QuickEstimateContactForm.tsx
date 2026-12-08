@@ -9,9 +9,9 @@ import { PersonalDataConsent } from "./PersonalDataConsent";
 import { PhoneContactFields } from "./PhoneContactFields";
 import styles from "./HomeQuickEstimate.module.css";
 
-export function QuickEstimateContactForm({ estimate, source, apiBaseUrl, disabled, onSubmitted, offerId, requestReview = false, submitLabel }: {
+export function QuickEstimateContactForm({ estimate, source, apiBaseUrl, disabled, onSubmitted, requestReview = false, submitLabel, phoneOnly = false }: {
+  phoneOnly?: boolean;
   submitLabel?: string;
-  offerId?: string;
   requestReview?: boolean;
   estimate: ChimneyEstimate;
   source: string;
@@ -49,14 +49,13 @@ export function QuickEstimateContactForm({ estimate, source, apiBaseUrl, disable
       data.set("source", source);
       data.set("intent", requestReview ? "quick_estimate_review" : "estimate_access");
       data.set("estimate_json", JSON.stringify(chimneyEstimateLeadPayload(estimate, window.location.href)));
-      const url = offerId ? `${apiBaseUrl}/api/v1/quick-estimate-offers/${offerId}/reserve` : `${apiBaseUrl}/api/v1/leads`;
+      const url = `${apiBaseUrl}/api/v1/leads`;
       const response = await fetch(url, { method: "POST", body: data });
       const payload = await response.json().catch(() => null);
       const lead = {
         id: payload?.id,
         callbackToken: payload?.callback_token,
-        callbackRequested: Boolean(offerId || requestReview),
-        priceLock: payload?.price_lock,
+        callbackRequested: requestReview,
         customer: { name: "", contactMethod: contact.method, contact: contact.value },
       };
       if (!response.ok || payload?.status !== "accepted" || !isQuickEstimateLead(lead)) {
@@ -77,15 +76,15 @@ export function QuickEstimateContactForm({ estimate, source, apiBaseUrl, disable
   }
 
   return <form className={styles.leadGate} onSubmit={submit} aria-busy={status === "sending"}>
-    <PhoneContactFields describedBy={status === "error" ? errorId : undefined} disabled={status === "sending"} />
+    <PhoneContactFields describedBy={status === "error" ? errorId : undefined} disabled={status === "sending"} phoneOnly={phoneOnly} />
     <label aria-hidden="true" className="estimate-lead-honeypot">
       Сайт<input autoComplete="off" name="website" tabIndex={-1} />
     </label>
     <PersonalDataConsent />
     {status === "error" ? <p className={styles.formError} id={errorId} role="alert">{message}</p> : null}
     <button className={styles.gateButton} disabled={disabled || status === "sending"} type="submit">
-      {status === "sending" ? "Сохраняем заявку…" : submitLabel ?? (offerId ? "Закрепить цену со скидкой" : requestReview ? "Отправить расчёт менеджеру" : "Сохранить расчёт")}<ArrowRight aria-hidden size={18} />
+      {status === "sending" ? "Сохраняем заявку…" : submitLabel ?? (requestReview ? "Отправить расчёт менеджеру" : "Сохранить расчёт")}<ArrowRight aria-hidden size={18} />
     </button>
-    <small>{offerId ? submitLabel ? "Используем сохранённую заявку. Срок закрепления цены не изменится." : "Сохраним цену со скидкой на 24 часа для этого состава. Менеджер свяжется с вами для оформления заказа." : requestReview ? "Менеджер свяжется с вами, проверит комплект и поможет оформить заказ." : "Контакт и расчёт сохранятся. Для обсуждения заказа нажмите «Связаться со специалистом»."}</small>
+    <small>{requestReview ? "Менеджер свяжется с вами, проверит комплект и поможет оформить заказ." : "Контакт и расчёт сохранятся. Для обсуждения заказа нажмите «Связаться со специалистом»."}</small>
   </form>;
 }

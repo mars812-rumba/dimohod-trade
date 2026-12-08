@@ -53,28 +53,34 @@ test("quick estimate uses the existing catalog and keeps the public result self-
   assert.doesNotMatch(component, /\/zamery/);
 });
 
-test("the price reservation precedes the collapsed detailed estimate and retains callback support", () => {
-  assert.match(component, /pricedEstimate\.lines\.map/);
+test("the fourth step requires a saved phone lead before revealing price, BOM, scheme and PDF", () => {
+  assert.match(component, /estimate\.lines\.map/);
   assert.match(component, /Цена по запросу/);
   assert.match(component, /primary_image/);
   assert.match(component, /quickEstimateProductHref/);
   assert.match(component, /Открыть товар/);
-  assert.match(component, /estimate && pricedEstimate && calculation \? <>/);
-  assert.doesNotMatch(component, /!lead && estimate && calculation \? <QuickEstimateContactForm/);
+  assert.match(component, /!lead && estimate && calculation \? <>/);
+  assert.match(component, /lead && estimate && calculation \? <>/);
+  assert.match(component, /<QuickEstimateContactForm/);
+  assert.match(component, /phoneOnly requestReview/);
+  assert.match(component, /submitLabel="Получить расчёт"/);
+  assert.doesNotMatch(component, /useQuickEstimateOffer|offerEstimate|Скидка|скидкой/);
+  assert.match(component, /if \(!lead \|\| !estimate \|\| pdfStatus === "generating"\) return/);
+  assert.match(component, /step === 4 && lead && matchStatus === "ready"/);
   assert.match(component, /<QuickEstimatePricePanel/);
-  assert.ok(component.indexOf("<QuickEstimatePricePanel") < component.indexOf("pricedEstimate.lines.map"));
+  assert.ok(component.indexOf("<QuickEstimatePricePanel") < component.indexOf("estimate.lines.map"));
   assert.match(component, /<details className=\{styles.bomDetails\}>/);
-  assert.match(component, /Посмотреть подробную смету · \{pricedEstimate.lines.length\} позиций/);
+  assert.match(component, /Посмотреть подробную смету · \{estimate.lines.length\} позиций/);
   assert.match(component, /Скачать смету PDF/);
   assert.match(component, /customer: leadCustomer \?\? undefined/);
   const panel = readFileSync(new URL("../components/QuickEstimatePricePanel.tsx", import.meta.url), "utf8");
-  assert.match(panel, /Закрепить цену со скидкой/);
-  assert.match(panel, /<QuickEstimateContactForm/);
+  assert.doesNotMatch(panel, /Скидка|скидкой|offerCountdown|offerState|offer\.total_rub|createPortal/);
+  assert.match(panel, /formatOfferRub\(estimate.knownSubtotalRub\)/);
   assert.match(panel, /<QuickEstimateManagerActions/);
 });
 
 test("public SVG reuses the professional renderer", () => {
-  assert.match(component, /estimate && pricedEstimate && calculation[\s\S]*\{answers && schemeCalculation \? \(/);
+  assert.match(component, /lead && estimate && calculation[\s\S]*\{answers && schemeCalculation \? \(/);
   assert.match(quickScheme, /Предварительная схема дымохода/);
   assert.match(quickScheme, /GeneratedChimneyScheme/);
   assert.match(quickScheme, /variant=\{calculation\.selectedVariant\}/);

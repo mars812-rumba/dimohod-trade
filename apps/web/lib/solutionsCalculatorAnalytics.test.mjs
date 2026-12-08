@@ -102,7 +102,7 @@ test("component wiring guards success and keeps existing business goals", () => 
   assert.match(dialog, /reachMetrikaGoal\(METRIKA_GOALS\.leadSubmitted/);
   assert.match(dialog, /reachMetrikaGoal\(metrikaGoal/);
   const quick = read("../components/HomeQuickEstimate.tsx");
-  assert.match(quick, /step\s*===\s*4\s*&&\s*matchStatus\s*===\s*"ready"/);
+  assert.match(quick, /step\s*===\s*4\s*&&\s*lead\s*&&\s*matchStatus\s*===\s*"ready"/);
   assert.match(quick, /!calculation\.errors\.length/);
   const full = read("../components/ChimneyConfigurator.tsx");
   assert.match(full, /estimateUnlocked\s*&&\s*activeProfile\s*&&\s*catalogMatchStatus\s*===\s*"ready"/);
@@ -133,7 +133,7 @@ test("only an accepted callback request counts as submit in both calculators", (
 test("result goals require successful catalog matching and visible public results", () => {
   const full = read("../components/ChimneyConfigurator.tsx");
   const quick = read("../components/HomeQuickEstimate.tsx");
-  assert.match(quick, /step === 4 && matchStatus === "ready" && estimate/);
+  assert.match(quick, /step === 4 && lead && matchStatus === "ready" && estimate/);
   assert.match(full, /if \(estimateUnlocked && activeProfile && catalogMatchStatus === "ready"/);
   const contact = read("../components/QuickEstimateContactForm.tsx");
   assert.doesNotMatch(contact, /trackSolutionsCalculator\("submit"/);

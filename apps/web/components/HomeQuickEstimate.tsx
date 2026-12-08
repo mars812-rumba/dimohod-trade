@@ -45,8 +45,8 @@ import {
 } from "@/lib/homeQuickEstimate";
 import styles from "./HomeQuickEstimate.module.css";
 import { QuickEstimatePricePanel } from "./QuickEstimatePricePanel";
-import { useQuickEstimateOffer } from "./useQuickEstimateOffer";
-import { offerEstimate, offerDate, offerState, formatOfferRub } from "@/lib/quickEstimateOffer";
+import { QuickEstimateContactForm } from "./QuickEstimateContactForm";
+import { formatOfferRub } from "@/lib/quickEstimateOffer";
 import { QuickEstimateScheme } from "./QuickEstimateScheme";
 
 type Step = 0 | 1 | 2 | 4;
@@ -438,16 +438,11 @@ export function HomeQuickEstimate({
     : [], [answers, calculation]);
 
   async function downloadEstimatePdf() {
-    if (!pricedEstimate || pdfStatus === "generating") return;
+    if (!lead || !estimate || pdfStatus === "generating") return;
     setPdfStatus("generating");
     try {
       await downloadChimneyEstimatePdf({
-        ...pricedEstimate,
-        reviewItems: [...pricedEstimate.reviewItems, ...(pricing.offer && pricedEstimate.discountEnabled ? [
-          pricing.offer.price_lock && offerState(pricing.offer, pricing.serverNow) === "locked"
-            ? `Цена со скидкой 3% закреплена до ${offerDate(pricing.offer.price_lock.valid_until)} для этого состава.`
-            : `Предложение со скидкой 3% доступно до ${offerDate(pricing.offer.expires_at)}. Для закрепления цены на 24 часа отправьте номер телефона в форме расчёта.`,
-        ] : [])],
+        ...estimate,
         customer: leadCustomer ?? undefined,
         generatedAt: new Date(),
       });
@@ -505,9 +500,6 @@ export function HomeQuickEstimate({
     calculationErrors: calculation.errors,
   }) : null, [answers, bom, calculation, matches]);
 
-  const pricing = useQuickEstimateOffer(estimate, step === 4 && matchStatus === "ready", assetBasePath);
-  const pricedEstimate = estimate ? offerEstimate(estimate, pricing.offer, pricing.serverNow) : null;
-
   const canContinue = step === 0 ? Boolean(objectType)
     : step === 1 ? Boolean(equipmentStatus && outlet)
     : step === 2 ? Boolean(route) && !choosingRoute && (route === "ceiling" || Number(outdoorHeight) > 0)
@@ -559,7 +551,7 @@ export function HomeQuickEstimate({
   }, [step, matchStatus, answers, matches, lead]);
 
   useEffect(() => {
-    if (step === 4 && matchStatus === "ready" && estimate?.lines.length && calculation && !calculation.errors.length) {
+    if (step === 4 && lead && matchStatus === "ready" && estimate?.lines.length && calculation && !calculation.errors.length) {
       trackSolutionsCalculator("result", { scenario: answers?.objectType ?? "quick", source: leadSource });
     }
   }, [step, matchStatus, lead, estimate, calculation, answers?.objectType, leadSource]);
@@ -687,23 +679,30 @@ export function HomeQuickEstimate({
 
             {step === 4 ? <>
               <div className={`${styles.heading} ${styles.resultHeading}`}>
-                <QuestionHeading>Предварительный расчёт готов</QuestionHeading>
+                <QuestionHeading>{lead ? "Предварительный расчёт готов" : "Получите расчёт комплекта"}</QuestionHeading>
               </div>
-              {matchStatus === "loading" ? <p className={styles.status} role="status">Подбираем изделия каталога и считаем стоимость…</p> : null}
-              {matchStatus === "error" ? <p className={styles.status} role="status">Каталог временно не ответил. Предварительный состав комплекта рассчитан, стоимость уточним после замеров.</p> : null}
-              {estimate && pricedEstimate && calculation ? <>
-                <QuickEstimatePricePanel key={JSON.stringify(answers)} estimate={pricedEstimate} pricing={pricing}
-                  lead={lead} source={leadSource} api={assetBasePath} catalogLoading={matchStatus === "loading" || matchStatus === "idle"} onSubmitted={receipt => {
+              {!lead && estimate && calculation ? <>
+                <p className={styles.status}>Оставьте номер телефона — покажем стоимость, состав комплекта и схему дымохода.</p>
+                <QuickEstimateContactForm estimate={estimate} source={leadSource} apiBaseUrl={assetBasePath}
+                  disabled={matchStatus === "loading" || matchStatus === "idle"} phoneOnly requestReview
+                  submitLabel="Получить расчёт" onSubmitted={receipt => {
                     setLead(receipt);
                     trackSolutionsCalculator("submit", { source: leadSource });
                   }} />
+                {matchStatus === "loading" || matchStatus === "idle" ? <p className={styles.status} role="status">Подготавливаем расчёт…</p> : null}
+              </> : null}
+              {lead && estimate && calculation ? <>
+                {matchStatus === "loading" ? <p className={styles.status} role="status">Подбираем изделия каталога и считаем стоимость…</p> : null}
+                {matchStatus === "error" ? <p className={styles.status} role="status">Каталог временно не ответил. Предварительный состав комплекта рассчитан, стоимость уточним после замеров.</p> : null}
+                <QuickEstimatePricePanel estimate={estimate} lead={lead} api={assetBasePath}
+                  catalogLoading={matchStatus === "loading" || matchStatus === "idle"} onSubmitted={setLead} />
                 <details className={styles.bomDetails}>
                   <summary>
-                    <span>Посмотреть подробную смету · {pricedEstimate.lines.length} позиций</span>
+                    <span>Посмотреть подробную смету · {estimate.lines.length} позиций</span>
                     <ChevronDown aria-hidden size={20} />
                   </summary>
                   <ul className={styles.bom} aria-label="Состав комплекта">
-                    {pricedEstimate.lines.map((line) => {
+                    {estimate.lines.map((line) => {
                       const item = matches[line.key]?.item;
                       const href = item ? quickEstimateProductHref(item) : null;
                       const image = item?.primary_image;
