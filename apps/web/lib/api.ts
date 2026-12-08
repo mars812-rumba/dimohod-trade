@@ -379,7 +379,7 @@ export async function getProducts({
 }
 
 export type SandwichOfferSelection = Pick<NonNullable<Parameters<typeof getProducts>[0]>,
-  "length" | "material" | "steelGrade" | "outerMaterial" | "outerSteelGrade">;
+  "length" | "material" | "steelGrade" | "outerMaterial" | "outerSteelGrade" | "outerWallThickness">;
 
 export async function getSandwichOffers(
   diameters: string[],
@@ -392,6 +392,7 @@ export async function getSandwichOffers(
   if (selection.steelGrade) params.set("steel_grade", selection.steelGrade);
   if (selection.outerMaterial) params.set("outer_material", selection.outerMaterial);
   if (selection.outerSteelGrade) params.set("outer_steel_grade", selection.outerSteelGrade);
+  if (selection.outerWallThickness) params.set("outer_wall_thickness_mm", selection.outerWallThickness);
   const response = await fetch(`${apiBaseUrl}/api/v1/products/sandwich-offers?${params}`, {
     cache: "no-store",
   });

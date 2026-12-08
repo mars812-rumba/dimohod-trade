@@ -37,3 +37,15 @@ test("pilot stays on the base sandwich category, retaining filters and existing 
   assert.ok(category.indexOf("<CatalogSandwichOffers") < category.indexOf("<CatalogVariantFilters"));
   assert.match(category, /!showSandwichContent \? <div className="catalog-result-count"/);
 });
+
+test("examples use the approved 304 inside / 430 0.5 outside selection, not first facet values", () => {
+  const selection = category.match(/<CatalogSandwichOffers[\s\S]*?selection=\{\{([\s\S]*?)\}\}/)?.[1];
+  assert.ok(selection);
+  assert.match(selection, /steelGrade: "AISI 304"/);
+  assert.match(selection, /outerSteelGrade: "AISI 430"/);
+  assert.match(selection, /outerWallThickness: "0\.5"/);
+  assert.doesNotMatch(selection, /preferred|wallThickness:/);
+  assert.match(category, /defaultOuterPipe = category\.slug === "sendvich-truby" \? "stainless\|AISI 430\|0\.5" : undefined/);
+  assert.match(category, /selectedOrFirst\(appliedOuterPipe \?\? defaultOuterPipe, availableFilters\.outer_pipes\)/);
+  assert.match(category, /selectedFilter\(query\.inner_thickness, availableFilters\.wall_thicknesses\)/);
+});

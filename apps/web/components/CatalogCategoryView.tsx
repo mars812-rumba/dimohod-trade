@@ -103,9 +103,11 @@ export async function CatalogCategoryView({
   const appliedInnerPipe = selectedFilter(query.inner_pipe, availableFilters.inner_pipes);
   const appliedOuterPipe = selectedFilter(query.outer_pipe, availableFilters.outer_pipes);
   const diameter = appliedDiameter ?? availableFilters.diameters[0]?.value;
-  let innerPipe = selectedOrFirst(appliedInnerPipe, availableFilters.inner_pipes);
+  const defaultInnerPipe = category.slug === "sendvich-truby" ? "stainless|AISI 304" : undefined;
+  const defaultOuterPipe = category.slug === "sendvich-truby" ? "stainless|AISI 430|0.5" : undefined;
+  let innerPipe = selectedOrFirst(appliedInnerPipe ?? defaultInnerPipe, availableFilters.inner_pipes);
   let outerPipe = availableFilters.outer_pipes.length
-    ? selectedOrFirst(appliedOuterPipe, availableFilters.outer_pipes)
+    ? selectedOrFirst(appliedOuterPipe ?? defaultOuterPipe, availableFilters.outer_pipes)
     : undefined;
   const execution = selectedFilter(query.execution, availableFilters.executions);
   const defaultLength = isPipeCategory(category)
@@ -312,10 +314,11 @@ export async function CatalogCategoryView({
               diameters={availableFilters.diameters.map(item => item.value)}
               selection={{
                 length: defaultLength,
-                material: preferredMaterial,
-                steelGrade: preferredSteel,
-                outerMaterial: preferredOuterMaterial,
-                outerSteelGrade: preferredOuterSteel,
+                material: "stainless",
+                steelGrade: "AISI 304",
+                outerMaterial: "stainless",
+                outerSteelGrade: "AISI 430",
+                outerWallThickness: "0.5",
               }}
             />
           ) : null}

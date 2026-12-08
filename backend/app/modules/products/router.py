@@ -850,6 +850,7 @@ async def read_sandwich_offers(
         Query(min_length=1, max_length=6),
     ],
     session: Annotated[AsyncSession, Depends(get_db)],
+    outer_wall_thickness_mm: Annotated[Decimal | None, Query(ge=0, le=100)] = None,
     steel_grade: str | None = Query(default=None, min_length=1, max_length=32),
     material: str | None = Query(default=None, min_length=1, max_length=32),
     outer_steel_grade: str | None = Query(default=None, min_length=1, max_length=32),
@@ -862,6 +863,9 @@ async def read_sandwich_offers(
         "material": material,
         "outer_steel_grade": outer_steel_grade,
         "outer_material": outer_material,
+        "outer_wall_thickness_mm": (
+            outer_wall_thickness_mm.normalize() if outer_wall_thickness_mm is not None else None
+        ),
         "length_mm": length_mm,
     }
     cache_field = catalog_cache_field("sandwich-offers", diameters=diameters, **filters)

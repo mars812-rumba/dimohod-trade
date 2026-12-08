@@ -35,7 +35,7 @@ test("batch API serializes every selection in one uncached HTTP request", async 
   });
   assert.equal(await getSandwichOffers(["115:215", "150:250"], {
     length: "1000", material: "stainless", steelGrade: "AISI 304",
-    outerMaterial: "stainless", outerSteelGrade: "AISI 430",
+    outerMaterial: "stainless", outerSteelGrade: "AISI 430", outerWallThickness: "0.5",
   }), payload);
   assert.equal(calls.length, 1);
   assert.equal(calls[0].url.pathname, "/api/v1/products/sandwich-offers");
@@ -45,6 +45,8 @@ test("batch API serializes every selection in one uncached HTTP request", async 
   assert.equal(calls[0].url.searchParams.get("steel_grade"), "AISI 304");
   assert.equal(calls[0].url.searchParams.get("outer_material"), "stainless");
   assert.equal(calls[0].url.searchParams.get("outer_steel_grade"), "AISI 430");
+  assert.equal(calls[0].url.searchParams.get("outer_wall_thickness_mm"), "0.5");
+  assert.equal(calls[0].url.searchParams.has("wall_thickness_mm"), false);
   assert.equal(calls[0].options.cache, "no-store");
   context.mock.method(globalThis, "fetch", async () => ({ ok: false }));
   await assert.rejects(getSandwichOffers(["115:215"], {}), /Failed to load sandwich offers/);
@@ -65,12 +67,12 @@ test("sandwich offers load once in priority order, keep SKU price and readable m
     return { items: diameters.map((diameter, index) => ({
       slug: "pipe", selected_sku: `variant-${index}`, selected_sku_id: `id-${index}`,
       diameter_mm: Number(diameter.split(":")[0]), outer_diameter_mm: Number(diameter.split(":")[1]),
-      length_mm: 1000, steel_grade: "AISI 430", wall_thickness_mm: "0.5",
-      attributes: { outer_steel_grade: "AISI 304", outer_wall_thickness_mm: "0.5" },
+      length_mm: 1000, steel_grade: "AISI 304", wall_thickness_mm: index ? "0.8" : "0.5",
+      attributes: { outer_steel_grade: "AISI 430", outer_wall_thickness_mm: "0.5" },
       price_rub: index ? null : "1234.56",
     })) };
   });
-  const selection = { length: "1000", steelGrade: "AISI 430" };
+  const selection = { length: "1000", steelGrade: "AISI 304", outerSteelGrade: "AISI 430", outerWallThickness: "0.5" };
   const html = renderToStaticMarkup(await Component({
     diameters: ["120:220", "150:250", "115:215", "115:215"], selection,
   }));
@@ -84,6 +86,9 @@ test("sandwich offers load once in priority order, keep SKU price and readable m
   assert.match(html, /По запросу/);
   assert.match(html, /class="mobileLabel" aria-hidden="true">Цена за штуку/);
   assert.doesNotMatch(html, /прокрутить вправо/);
+  assert.match(html, /AISI 304 0\.5/);
+  assert.match(html, /AISI 304 0\.8/);
+  assert.match(html, /AISI 430 0\.5/);
 });
 
 test("sandwich API failure and empty diameter list preserve the fallback and filters link", async () => {
