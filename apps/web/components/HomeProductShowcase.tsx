@@ -18,7 +18,7 @@ export function HomeProductShowcase({ products }: { products: HomeProduct[] }) {
             <div className={styles.photo}>
               <Image src={product.image.url.startsWith("/") ? `${base}${product.image.url}` : product.image.url}
                 alt="" width={product.image.width ?? 800} height={product.image.height ?? 1200}
-                sizes="(max-width: 1050px) 140px, 180px"
+                sizes="(max-width: 600px) calc(100vw - 96px), (max-width: 1050px) 140px, 180px"
                 unoptimized={!product.image.url.startsWith("/") || /\.webp(?:\?|$)/i.test(product.image.url)} />
             </div>
             <span className={styles.name}>{product.name}</span>

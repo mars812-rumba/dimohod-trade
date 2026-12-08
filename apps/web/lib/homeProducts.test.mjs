@@ -49,3 +49,14 @@ test("homepage server HTML has six ordinary product links immediately after work
   assert.deepEqual([...block.matchAll(/href="\/product\/([^"]+)"/g)].map(match => match[1]), [...homeProductSlugs]);
   assert.doesNotMatch(block, /₽|В корзину|<button/);
 });
+
+test("mobile showcase uses viewport-height space and one large swipeable card without changing desktop", () => {
+  const css = readFileSync(new URL("../components/HomeProductShowcase.module.css", import.meta.url), "utf8");
+  const mobile = css.slice(css.indexOf("@media (max-width: 600px)"));
+  assert.match(css, /grid-template-columns: repeat\(6, minmax\(0, 1fr\)\)/);
+  assert.match(css, /overflow-x: auto/);
+  assert.match(mobile, /min-height: calc\(100svh - 72px\)/);
+  assert.match(mobile, /flex-basis: 100%/);
+  assert.match(mobile, /\.photo[^}]*aspect-ratio: auto/);
+  assert.doesNotMatch(mobile, /overflow-y: auto|position: fixed|100vw/);
+});
