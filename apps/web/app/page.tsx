@@ -29,6 +29,8 @@ import { YANDEX_MAPS_RATING } from "../components/YandexRatingBadge";
 import { homeDocuments } from "@/lib/homeDocuments";
 import { HomeQuickEstimate } from "@/components/HomeQuickEstimate";
 import { HomeReadyKitRoutes } from "@/components/HomeReadyKitRoutes";
+import { HomeProductShowcase } from "@/components/HomeProductShowcase";
+import { getHomeProducts } from "@/lib/homeProductCatalog";
 import { getReadyKits } from "@/lib/readyKits";
 import styles from "./page.module.css";
 
@@ -175,7 +177,10 @@ const basePath = process.env.NEXT_BASE_PATH ?? "";
 const assetUrl = (path: string) => `${basePath}${path}`;
 
 export default async function HomePage() {
-  const kits = await getReadyKits().catch(() => []);
+  const [kits, products] = await Promise.all([
+    getReadyKits().catch(() => []),
+    getHomeProducts(),
+  ]);
   return (
     <>
       <script
@@ -204,6 +209,8 @@ export default async function HomePage() {
             <HomeWorksShowcase />
           </div>
         </section>
+
+        <HomeProductShowcase products={products} />
 
         <section className={styles.estimateExplanation} aria-labelledby="estimate-explanation-title">
           <div className={styles.shell}>

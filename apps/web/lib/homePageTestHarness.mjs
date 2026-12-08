@@ -38,6 +38,7 @@ function load(path) {
     if (id.endsWith("/LeadForm")) return { LeadForm: () => React.createElement("form", { "data-test-lead-boundary": true }) };
     if (id.endsWith("/YandexRatingBadge")) return { YANDEX_MAPS_RATING: "5.0" };
     if (id.endsWith("contactLinks")) return { workingHoursText: "Рабочие часы" };
+    if (id.endsWith("homeProductCatalog")) return { getHomeProducts: async () => local("lib/homeProducts").homeProductSlugs.map(slug => ({ name: slug, href: `/product/${slug}`, image: { url: `/media/${slug}.png` } })) };
     if (id.startsWith("@/")) return local(id.slice(2));
     if (id.startsWith(".")) return local(new URL(id, file).pathname.slice(root.pathname.length));
     return require(id);
