@@ -1,5 +1,5 @@
-import Image from "next/image";
 import Link from "next/link";
+import { HomeProductImage } from "./HomeProductImage";
 import type { HomeProduct } from "@/lib/homeProducts";
 import styles from "./HomeProductShowcase.module.css";
 
@@ -14,14 +14,12 @@ export function HomeProductShowcase({ products }: { products: HomeProduct[] }) {
       </div>
       <ul className={styles.products}>
         {products.map(product => <li key={product.href}>
-          <Link className={styles.card} href={product.href}>
+          <Link className={styles.card} href={product.href} data-sku={product.skuArticle}>
             <div className={styles.photo}>
-              <Image src={product.image.url.startsWith("/") ? `${base}${product.image.url}` : product.image.url}
-                alt="" width={product.image.width ?? 800} height={product.image.height ?? 1200}
-                sizes="(max-width: 600px) calc(100vw - 96px), (max-width: 1050px) 140px, 180px"
-                unoptimized={!product.image.url.startsWith("/") || /\.webp(?:\?|$)/i.test(product.image.url)} />
+              <HomeProductImage image={product.image} base={base} />
             </div>
             <span className={styles.name}>{product.name}</span>
+            {product.details ? <span className={styles.details}>{product.details}</span> : null}
           </Link>
         </li>)}
       </ul>

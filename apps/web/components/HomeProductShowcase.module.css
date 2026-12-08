@@ -6,9 +6,11 @@
 .products { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 16px; margin: 0; padding: 4px; list-style: none; }
 .products li { min-width: 0; }
 .card { display: block; height: 100%; color: #173d4c; text-decoration: none; border-radius: 12px; }
-.photo { display: grid; place-items: center; aspect-ratio: 1; padding: 16px; border: 1px solid #d6dfe0; border-radius: 12px; background: #fff; }
-.photo img { display: block; width: 100%; height: 100%; min-height: 0; object-fit: contain; }
+.photo { position: relative; aspect-ratio: 1; padding: 16px; border: 1px solid #d6dfe0; border-radius: 12px; background: #fff; }
+.photo img, .framedImage { position: absolute; inset: 16px; display: block; width: calc(100% - 32px); height: calc(100% - 32px); min-height: 0; object-fit: contain; }
+.photo .measuredImage { display: none; }
 .name { display: block; padding: 12px 2px 4px; font-size: 16px; font-weight: 650; line-height: 1.4; overflow-wrap: anywhere; }
+.details { display: block; padding: 0 2px 4px; color: #344950; font-size: 13px; line-height: 1.5; }
 .card:hover .name { text-decoration: underline; text-underline-offset: 4px; }
 .section a:focus-visible { outline: 3px solid #bd3d16; outline-offset: 2px; }
 @media (max-width: 1050px) {
@@ -16,15 +18,15 @@
   .products li { flex: 0 0 156px; scroll-snap-align: start; }
 }
 @media (max-width: 600px) {
-  .section { display: flex; min-height: calc(100svh - 72px); padding-block: 24px; scroll-margin-top: 72px; }
-  .shell { display: flex; flex-direction: column; width: calc(100% - 32px); }
+  .section { padding-block: 24px; scroll-margin-top: 72px; }
+  .shell { width: calc(100% - 32px); }
   .heading { align-items: center; gap: 12px; margin-bottom: 18px; }
   .heading h2 { font-size: 28px; }
   .heading > a { max-width: 84px; font-size: 14px; line-height: 1.5; }
-  .products { flex: 1; gap: 12px; scroll-snap-type: x mandatory; scroll-padding-inline: 4px; }
-  .products li { display: flex; flex-basis: 100%; }
+  .products { gap: 12px; scroll-snap-type: x mandatory; scroll-padding-inline: 4px; }
+  .products li { display: flex; flex-basis: 80%; }
   .card { display: flex; flex-direction: column; width: 100%; height: auto; }
-  .photo { position: relative; flex: 1; min-height: 240px; aspect-ratio: auto; padding: 20px; }
-  .photo img { position: absolute; inset: 20px; width: calc(100% - 40px); height: calc(100% - 40px); }
-  .name { flex-shrink: 0; min-height: 92px; padding: 12px 4px 4px; font-size: 18px; }
+  .photo { aspect-ratio: 1; padding: 8px; }
+  .photo img, .framedImage { inset: 8px; width: calc(100% - 16px); height: calc(100% - 16px); }
+  .name { padding: 10px 2px 4px; font-size: 16px; }
 }

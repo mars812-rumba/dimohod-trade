@@ -4,7 +4,7 @@ import { homeProduct, homeProductSlugs } from "./homeProducts";
 
 const getHomeProduct = unstable_cache(
   async (slug: string) => homeProduct(await getProduct(slug)),
-  ["home-product-showcase-v1"],
+  ["home-product-showcase-sku-v2"],
   { revalidate: 300 },
 );
 
