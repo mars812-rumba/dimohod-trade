@@ -107,8 +107,8 @@ export function HomeHeroCarousel({ assetBasePath = "", calculationHref = "/bystr
               <IconArrowRight size={18} strokeWidth={1.8} aria-hidden />
             </Link>
 
-            <Link className={styles.catalogCta} href="/catalog">
-              <span>Перейти в каталог</span>
+            <Link className={styles.catalogCta} href="/komplekty">
+              <span>Готовые решения</span>
               <IconArrowRight size={17} strokeWidth={1.8} aria-hidden />
             </Link>
           </div>

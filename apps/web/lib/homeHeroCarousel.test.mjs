@@ -60,9 +60,11 @@ test("hero keeps a stable offer and sends the primary action to the quick calcul
   assert.match(componentSource, /Рассчитать комплект/u);
 });
 
-test("hero preserves a secondary catalog action", () => {
-  assert.match(componentSource, /className=\{styles\.catalogCta\} href="\/catalog"/);
-  assert.match(componentSource, /Перейти в каталог/u);
+test("hero sends the secondary action to ready-made solutions", () => {
+  assert.match(componentSource, /className=\{styles\.catalogCta\} href="\/komplekty"/);
+  assert.match(componentSource, /Готовые решения/u);
+  assert.match(renderHero(), /<a[^>]*href="\/komplekty"[^>]*><span>Готовые решения<\/span>/u);
+  assert.doesNotMatch(renderHero(), /Перейти в каталог|href="\/catalog"/u);
   assert.match(stylesSource, /background: rgba\(16, 33, 39, 0\.58\)/);
 });
 

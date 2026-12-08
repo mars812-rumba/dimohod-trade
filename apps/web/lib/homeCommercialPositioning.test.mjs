@@ -8,18 +8,18 @@ const hero = read("../components/HomeHeroCarousel.tsx");
 const page = read("../app/page.tsx");
 const css = read("../components/HomeHeroCarousel.module.css");
 
-test("homepage omits the redundant category overview while the hero retains catalogue navigation", () => {
+test("homepage omits the redundant category overview while the hero links to ready kits", () => {
   assert.doesNotMatch(page, /catalogGroups|styles\.catalogSection|Ищите по назначению|Каталог для тех, кто знает деталь/);
   assert.match(page, /<HomeReadyKitRoutes/);
   assert.match(page, /<HomeWorksShowcase/);
-  assert.match(hero, /href="\/catalog"/);
+  assert.match(hero, /href="\/komplekty"/);
 });
 
 test("hero describes the buyer result with two existing routes and three compact benefits", () => {
   assert.match(hero, /Подберём комплект дымохода для вашего дома или бани/);
   assert.match(hero, /Производство дымоходов · Санкт-Петербург и Ленинградская область/);
   assert.match(renderHero({ calculationHref: "#quick-estimate" }), /href="#quick-estimate"/);
-  assert.match(hero, /className=\{styles\.catalogCta\} href="\/catalog"/);
+  assert.match(hero, /className=\{styles\.catalogCta\} href="\/komplekty"/);
   const benefits = hero.match(/<ul className=\{styles\.heroBenefits\}[\s\S]*?<\/ul>/)?.[0];
   assert.equal(benefits?.match(/<li>/g)?.length, 3);
   for (const text of ["Предварительная стоимость", "Состав комплекта", "Схема и PDF-смета"]) assert.ok(benefits.includes(text));
