@@ -23,6 +23,7 @@ import { LeadForm } from "./LeadForm";
 import { GuideImagePair, GuideRouteActions, GuideRoutePrices, GuideRouteSchemes } from "./GuideRouteComparison";
 import { GuideCeilingPassage, GuideDunayCost, GuideRoofProducts, GuideStoveStart } from "./GuideRoofDetails";
 import { GuideChimneyHeight, GuideVaskelovoCost, GuideVaskelovoPart, GuideVaskelovoPassage } from "./GuideVaskelovoDetails";
+import { GuideSteelContents, GuideSteelContours, GuideSteelFuelMap, GuideSteelSelection, GuideSteelThickness } from "./GuideSteelDetails";
 
 // Editorial links are stored as text, never as executable HTML.
 function GuideParagraphText({ text }: { text: string }) {
@@ -47,7 +48,8 @@ export function GuideArticlePage({ article }: GuideArticlePageProps) {
   const isRouteComparison = article.layout === "route-comparison";
   const isRoofGuide = article.slug === "dymohod-cherez-krovlyu";
   const isVaskelovoGuide = article.slug === "dymohod-po-fasadu-vaskelovo";
-  const usesQuickCalculation = isStoveGuide || isRouteComparison || isVaskelovoGuide;
+  const isSteelGuide = article.slug === "stal-i-tolshchina-dymohoda";
+  const usesQuickCalculation = isStoveGuide || isRouteComparison || isVaskelovoGuide || isSteelGuide;
   const calculationHref = usesQuickCalculation ? "/bystryy-raschet" : guideConfiguratorHref;
   const calculationClassName = `${styles.primaryButton}${usesQuickCalculation ? ` ${styles.costButton}` : ""}`;
   const related = article.relatedSlugs
@@ -81,7 +83,7 @@ export function GuideArticlePage({ article }: GuideArticlePageProps) {
                 {isStoveGuide ? "Рассчитать стоимость" : "Рассчитать свой комплект"} <ArrowRight size={18} aria-hidden />
               </Link> : null}
             </div>
-            {!isRouteComparison ? <figure
+            {isSteelGuide ? <GuideSteelContours /> : !isRouteComparison ? <figure
               className={`${styles.heroFigure} ${article.imageLayout === "portrait" ? styles.heroFigurePortrait : ""}`}
             >
               <Image
@@ -99,6 +101,7 @@ export function GuideArticlePage({ article }: GuideArticlePageProps) {
 
         <div className={`${styles.shell} ${styles.articleGrid}`}>
           <div className={styles.content}>
+            {isSteelGuide ? <GuideSteelContents sections={article.sections} /> : null}
             {article.intro?.map(paragraph => <p className={styles.introParagraph} key={paragraph}>{paragraph}</p>)}
             {article.introImages?.length ? <GuideImagePair images={article.introImages} /> : null}
             {isRouteComparison ? <GuideRouteSchemes /> : null}
@@ -150,6 +153,9 @@ export function GuideArticlePage({ article }: GuideArticlePageProps) {
                   <p><GuideParagraphText text={paragraph} /></p>
                   {isRouteComparison && section.id === "kit-price-comparison" && index === 0 ? <GuideRoutePrices /> : null}
                 </Fragment>)}
+                {isSteelGuide && section.id === "steel-grades" ? <GuideSteelFuelMap /> : null}
+                {isSteelGuide && section.id === "wall-thickness" ? <GuideSteelThickness /> : null}
+                {isSteelGuide && section.id === "selection-order" ? <GuideSteelSelection /> : null}
                 {isRoofGuide && section.id === "stove-start" ? <GuideStoveStart /> : null}
                 {isRoofGuide && section.id === "ceiling-passage" ? <GuideCeilingPassage /> : null}
                 {isRoofGuide && section.id === "roof-passage" ? <GuideRoofProducts /> : null}

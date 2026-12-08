@@ -421,6 +421,7 @@ export async function CatalogCategoryView({
               </dl>
               <p>Для полного комплекта нужны параметры отопителя, маршрут и размеры объекта. Подберите совместимые элементы и рассчитайте полный комплект дымохода в конфигураторе.</p>
               <nav aria-label="Маршрут и расчёт дымохода">
+                <Link href="/guides/stal-i-tolshchina-dymohoda">Как выбрать сталь и толщину</Link>
                 <Link href="/configurator">Рассчитать полный комплект</Link>
                 <Link href="/guides/dymohod-cherez-stenu">Маршрут через стену</Link>
                 <Link href="/guides/dymohod-cherez-krovlyu">Маршрут через кровлю</Link>

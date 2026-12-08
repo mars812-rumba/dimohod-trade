@@ -6,7 +6,7 @@ import { guideArticles, guideArticleBySlug } from "./guideArticles.ts";
 const textOf = article => article.sections.flatMap(section => [section.title, ...section.paragraphs, ...(section.items ?? [])]).join("\n");
 
 test("starter content preserves existing routes and adds the Vaskelovo case with valid media and links", () => {
-  assert.deepEqual(guideArticles.map(article => article.slug), ["dymohod-dlya-bani", "dymohod-cherez-stenu", "dymohod-cherez-krovlyu", "komplekt-dymohoda-dlya-pechi", "komplekt-s-troynikom-90", "dymohod-po-fasadu-vaskelovo"]);
+  assert.deepEqual(guideArticles.map(article => article.slug), ["dymohod-dlya-bani", "dymohod-cherez-stenu", "dymohod-cherez-krovlyu", "komplekt-dymohoda-dlya-pechi", "komplekt-s-troynikom-90", "dymohod-po-fasadu-vaskelovo", "stal-i-tolshchina-dymohoda"]);
   for (const article of guideArticles) {
     assert.ok(existsSync(new URL(`../public${article.image}`, import.meta.url)));
     assert.equal(new Set(article.sections.map(section => section.title)).size, article.sections.length);
@@ -46,7 +46,7 @@ test("buyer's checks separate accessories and hidden inclusions from the chimney
 
 test("guides omit generic source lists and unrelated equipment manuals", () => {
   for (const article of guideArticles) {
-    if (article.slug !== "dymohod-po-fasadu-vaskelovo") assert.equal(article.sources.length, 0);
+    if (!["dymohod-po-fasadu-vaskelovo", "stal-i-tolshchina-dymohoda"].includes(article.slug)) assert.equal(article.sources.length, 0);
     assert.doesNotMatch(JSON.stringify(article), /mchs\.gov\.ru|publication\.pravo\.gov\.ru|tmf-shop\.ru|lanordica-extraflame\.com/);
     assert.doesNotMatch(JSON.stringify(article), /ferrum|вулкан|dymohodvulkan/i);
   }

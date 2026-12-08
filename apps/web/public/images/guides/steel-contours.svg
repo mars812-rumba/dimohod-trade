@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="900" viewBox="0 0 1200 900" role="img" aria-labelledby="title description">
+  <title id="title">Внутренняя труба и наружная оболочка сэндвич-дымохода</title>
+  <desc id="description">Условный поперечный разрез: газовый канал, внутренняя стальная труба, изоляция и наружная стальная оболочка. Подписи показывают пример AISI 304 внутри и AISI 430 снаружи. Монтажные размеры не заданы.</desc>
+  <defs>
+    <pattern id="insulation" width="22" height="22" patternUnits="userSpaceOnUse" patternTransform="rotate(35)">
+      <rect width="22" height="22" fill="#ddd7c5"/>
+      <path d="M0 0V22M11 0V22" stroke="#bcb49a" stroke-width="2"/>
+    </pattern>
+    <linearGradient id="steel" x1="0" x2="1">
+      <stop stop-color="#80959a"/>
+      <stop offset=".45" stop-color="#e4ecea"/>
+      <stop offset="1" stop-color="#a1b0b2"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="900" fill="#17343b"/>
+  <g fill="none" stroke="#315158">
+    <path d="M80 190H1120M80 710H1120M600 120V780"/>
+    <circle cx="600" cy="450" r="290"/>
+  </g>
+  <circle cx="600" cy="450" r="245" fill="url(#steel)"/>
+  <circle cx="600" cy="450" r="225" fill="url(#insulation)"/>
+  <circle cx="600" cy="450" r="148" fill="#cf4f28"/>
+  <circle cx="600" cy="450" r="135" fill="#10262d"/>
+  <path d="M600 385v130m-28-102 28-28 28 28" stroke="#e9a98c" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  <g font-family="Arial,sans-serif">
+    <text x="80" y="95" fill="#b9cdcf" font-size="24" letter-spacing="3">ДВА КОНТУРА — ДВА МАТЕРИАЛА</text>
+    <text x="600" y="565" fill="#c6d5d7" font-size="21" text-anchor="middle">газовый канал</text>
+    <g fill="none" stroke="#edf0e9" stroke-width="2">
+      <path d="M490 350 355 235H95"/>
+      <path d="M814 340 940 235H1105"/>
+      <path d="M430 560 310 675H95"/>
+    </g>
+    <circle cx="490" cy="350" r="6" fill="#cf4f28"/>
+    <circle cx="814" cy="340" r="6" fill="#dce6e3"/>
+    <circle cx="430" cy="560" r="6" fill="#ddd7c5"/>
+    <text x="95" y="177" fill="#fff" font-size="31">Внутренняя труба</text>
+    <text x="95" y="216" fill="#f3ae90" font-size="27">AISI 304 · 0,5 / 0,8 мм</text>
+    <text x="1105" y="177" fill="#fff" font-size="31" text-anchor="end">Наружная оболочка</text>
+    <text x="1105" y="216" fill="#c6d5d7" font-size="27" text-anchor="end">AISI 430 · 0,5 мм</text>
+    <text x="95" y="658" fill="#ede6d3" font-size="27">Изоляция</text>
+    <text x="80" y="805" fill="#fff" font-size="30">Пример исполнения сэндвич-трубы</text>
+    <text x="80" y="850" fill="#b9cdcf" font-size="22">Условный разрез. Пропорции слоёв не являются размерами изделия.</text>
+  </g>
+</svg>

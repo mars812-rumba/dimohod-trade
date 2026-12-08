@@ -12,14 +12,14 @@ const appBasePath = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 export const metadata: Metadata = {
   title: "Статьи о подборе и маршрутах дымохода — Дымоход Трейд",
   description:
-    "Практические статьи о дымоходах для бани и печи, проходах через стену и кровлю, а также комплекте с тройником 90°. Ссылки на конфигуратор.",
+    "Как выбрать сталь и толщину дымохода, подготовить маршрут для бани или печи и сравнить комплекты. Схемы, реальные объекты и переход к расчёту.",
   alternates: { canonical: "/guides" },
   openGraph: {
     type: "website",
     locale: "ru_RU",
     url: "/guides",
     title: "Практические статьи о дымоходах",
-    description: "Маршруты дымоходов, примеры объектов и переход к расчёту комплекта.",
+    description: "Сталь и толщина труб, маршруты дымоходов, примеры объектов и расчёт комплекта.",
     images: [{
       url: guideArticles[0].image,
       width: 1672,
@@ -30,7 +30,7 @@ export const metadata: Metadata = {
   twitter: {
     card: "summary_large_image",
     title: "Практические статьи о дымоходах",
-    description: "Маршруты дымоходов, примеры объектов и переход к расчёту комплекта.",
+    description: "Сталь и толщина труб, маршруты дымоходов, примеры объектов и расчёт комплекта.",
     images: [guideArticles[0].image],
   },
 };
@@ -49,7 +49,7 @@ export default function GuidesPage() {
         url: canonicalUrl,
         name: "Статьи о подборе и маршрутах дымохода",
         description:
-          "Практические статьи о дымоходах для бани и печи, проходах через стену и кровлю.",
+          "Практические статьи о стали, толщине и маршрутах дымоходов для бани, печи и котла.",
         inLanguage: "ru-RU",
         isPartOf: { "@id": `${origin}/#website` },
         breadcrumb: { "@id": breadcrumbId },
