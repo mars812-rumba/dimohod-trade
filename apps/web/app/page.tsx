@@ -28,6 +28,7 @@ import { LeadForm } from "../components/LeadForm";
 import { YANDEX_MAPS_RATING } from "../components/YandexRatingBadge";
 import { homeDocuments } from "@/lib/homeDocuments";
 import { HomeQuickEstimate } from "@/components/HomeQuickEstimate";
+import { HomeProduction } from "@/components/HomeProduction";
 import { HomeReadyKitRoutes } from "@/components/HomeReadyKitRoutes";
 import { HomeProductShowcase } from "@/components/HomeProductShowcase";
 import { getHomeProducts } from "@/lib/homeProductCatalog";
@@ -189,6 +190,8 @@ export default async function HomePage() {
       />
       <main className={styles.main}>
         <HomeHeroCarousel assetBasePath={basePath} calculationHref="#quick-estimate" />
+
+        <HomeProduction assetBasePath={basePath} />
 
         <HomeQuickEstimate
           presentation="home"
