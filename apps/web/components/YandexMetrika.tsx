@@ -11,6 +11,7 @@ import {
   YANDEX_METRIKA_COUNTER_ID,
 } from "@/lib/metrika";
 import { cookiePolicyPath } from "@/lib/privacy";
+import { setClarityTracking } from "@/lib/clarity";
 import styles from "./YandexMetrika.module.css";
 
 type ConsentState = "loading" | "undecided" | "accepted" | "declined";
@@ -92,6 +93,12 @@ export function YandexMetrika() {
   }, []);
 
   useEffect(() => {
+    setClarityTracking(consent === "accepted" && !pathname.startsWith("/admin"));
+  }, [consent, pathname]);
+
+  useEffect(() => () => setClarityTracking(false), []);
+
+  useEffect(() => {
     if (consent === "loading" || consent === "declined" || pathname.startsWith("/admin")) return;
     initializeMetrika();
   }, [consent, pathname]);
@@ -136,7 +143,8 @@ export function YandexMetrika() {
           <div className={styles.copy}>
             <strong id="analytics-consent-title">Помогите сделать сайт удобнее</strong>
             <p>
-              Сайт использует Яндекс Метрику для анализа посещаемости и улучшения интерфейса. Подробнее — в{" "}
+              Сайт использует Яндекс Метрику и Microsoft Clarity для анализа посещаемости и улучшения интерфейса.
+              Clarity включается после нажатия «Понятно». Подробнее — в{" "}
               <Link href={cookiePolicyPath}>политике cookie</Link>.
             </p>
           </div>

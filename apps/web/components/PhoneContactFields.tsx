@@ -8,7 +8,7 @@ export function PhoneContactFields({ describedBy, disabled = false, phoneOnly = 
   const id = useId();
   const [method, setMethod] = useState<PhoneContactMethod>("phone");
   const selected = CONTACT_METHOD_OPTIONS.find(option => option.value === (phoneOnly ? "phone" : method))!;
-  return <div className={`${styles.fields}${phoneOnly ? ` ${styles.phoneOnly}` : ""}`}>
+  return <div className={`${styles.fields}${phoneOnly ? ` ${styles.phoneOnly}` : ""}`} data-clarity-mask="true">
     {phoneOnly ? <input type="hidden" name="contact_method" value="phone" /> : <label htmlFor={`${id}-method`}>
       <span>Способ связи</span>
       <select id={`${id}-method`} name="contact_method" value={method} disabled={disabled}
