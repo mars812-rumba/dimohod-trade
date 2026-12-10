@@ -45,7 +45,7 @@ test("server view renders breadcrumb and item-list JSON-LD from real results", (
   assert.match(viewSource, /"@type": "ItemList"/u);
   assert.match(viewSource, /productResponse\.items\.map/u);
   assert.match(viewSource, /productPublicPath\(product\.slug, product\)/u);
-  assert.match(viewSource, /catalogFilteredHeading\(category\.name/u);
+  assert.match(viewSource, /catalogFilteredHeading\(category\.slug === "odnokonturnye-truby" \? "Купить одноконтурные трубы для дымохода" : category\.name/u);
 });
 
 test("category pages render crawlable links to existing diameter pages", () => {

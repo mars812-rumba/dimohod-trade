@@ -316,9 +316,11 @@ function compatiblePurpose(item: CompatibleProduct) {
 function CompatibleProductFamilyCard({
   items,
   source,
+  comparisonOnly = false,
 }: {
   items: CompatibleProduct[];
   source: Product["skus"][number];
+  comparisonOnly?: boolean;
 }) {
   const rankedItems = rankedCompatibleProducts(items, source);
   const defaultItem = defaultCompatibleProduct(rankedItems, source);
@@ -344,7 +346,7 @@ function CompatibleProductFamilyCard({
   );
   const diameter = compatibleDiameterLabel(selected);
   const priceUnit = compatiblePipePriceUnit(selected);
-  const purpose = compatiblePurpose(selected);
+  const purpose = comparisonOnly ? null : compatiblePurpose(selected);
   const steelSummary = compatibleSteelSummary(selected);
 
   return (
@@ -671,6 +673,9 @@ function skuSeoText(sku: Product["skus"][number] | null, key: string): string | 
 }
 
 function productHeading(product: Product, sku: SKU | null) {
+  if (product.slug === "odnostennyi-truba" && sku?.diameter_mm === 100 && sku.outer_diameter_mm === null) {
+    return "Купить одноконтурную трубу для дымохода Ø100 мм";
+  }
   const heading = skuSeoText(sku, "h1") ?? product.name;
   if (!sku) return heading;
   const inner = sku.diameter_mm;
@@ -1198,6 +1203,7 @@ export function ProductExperience({
   const contour = activeSku?.contour ?? product.contour;
   const insulationMm = activeSku?.insulation_mm ?? product.insulation_mm;
   const compatibilityMessages = activeSku?.compatibility_messages ?? [];
+  const singleWallComparison = product.slug === "odnostennyi-truba" && diameterMm === 100;
   const compatibleProductFamilies = groupCompatibleProducts(compatibleProducts);
   const hasCompatibleLengthChoices = compatibleProductFamilies.some(
     (items) => new Set(items.map((item) => item.length_mm).filter((value) => value !== null)).size > 1,
@@ -1540,16 +1546,18 @@ export function ProductExperience({
             {isLoadingCompatibility ? (
               <div className="compat-note" aria-live="polite">
                 <Info size={15} />
-                Подбираем совместимые изделия для выбранного варианта…
+                {singleWallComparison ? "Подбираем изделия для сравнения…" : "Подбираем совместимые изделия для выбранного варианта…"}
               </div>
             ) : null}
             {compatibleProducts.length > 0 ? (
               <div className="compatible-products-block">
                 <div className="compatible-products-head">
                   <div>
-                    <h3>Совместимые изделия</h3>
+                    <h3>{singleWallComparison ? "Изделия для сравнения" : "Совместимые изделия"}</h3>
                     <p>
-                      Комплектующие, подобранные для выбранного исполнения.
+                      {singleWallComparison
+                        ? "Подборка по диаметру. Совпадение диаметра не подтверждает совместимость: перед заказом проверьте посадку соединения."
+                        : "Комплектующие, подобранные для выбранного исполнения."}
                       {hasCompatibleLengthChoices ? " У труб длину можно выбрать прямо в карточке." : ""}
                     </p>
                   </div>
@@ -1558,6 +1566,7 @@ export function ProductExperience({
                 <div className="compatible-products-list">
                   {compatibleProductFamilies.map((items) => (
                     <CompatibleProductFamilyCard
+                      comparisonOnly={singleWallComparison}
                       items={items}
                       key={`${activeSku?.id}-${items[0]?.product_id}`}
                       source={activeSku}

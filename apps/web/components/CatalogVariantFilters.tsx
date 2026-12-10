@@ -6,6 +6,7 @@ import { steelWithThicknessLabel } from "@/lib/productLabels";
 import { filterVariantItems } from "@/lib/variantSelection";
 
 type CatalogVariantFiltersProps = {
+  diameterLabel?: string;
   diameters: ProductFilterOption[];
   innerPipes: ProductFilterOption[];
   innerThicknesses: ProductFilterOption[];
@@ -259,6 +260,7 @@ function PipeControls({
 }
 
 export function CatalogVariantFilters({
+  diameterLabel = "Диаметр d/D",
   diameters,
   innerPipes,
   innerThicknesses,
@@ -385,7 +387,7 @@ export function CatalogVariantFilters({
         />
         <CompactSelect
           className="catalog-diameter-filter"
-          label="Диаметр d/D"
+          label={diameterLabel}
           name="diameter"
           options={diameters}
           onChange={setSelectedDiameter}

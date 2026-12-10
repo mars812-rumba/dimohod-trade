@@ -258,7 +258,7 @@ export async function CatalogCategoryView({
         diameterPagesByProduct.set(pageItem.product_slug, links);
       }
     });
-  const categoryHeading = catalogFilteredHeading(category.name, {
+  const categoryHeading = catalogFilteredHeading(category.slug === "odnokonturnye-truby" ? "Купить одноконтурные трубы для дымохода" : category.name, {
     diameter: appliedDiameter,
     inner_pipe: appliedInnerPipe,
     inner_thickness: innerThickness,
@@ -272,7 +272,7 @@ export async function CatalogCategoryView({
     : productResponse.items;
   const description = seoPage?.intro ?? category.description;
   const { intro, remainder: singleWallDescription } = showSingleWallContent
-    ? splitSingleWallDescription(description)
+    ? { ...splitSingleWallDescription(description), intro: "Одноконтурные (одностенные) трубы для дымохода можно выбрать по диаметру, длине, марке и толщине стали. Для замены существующей трубы проверьте диаметр и посадку соединения." }
     : { intro: description, remainder: "" };
 
   return (
@@ -348,6 +348,7 @@ export async function CatalogCategoryView({
               method="get"
             >
               <CatalogVariantFilters
+                diameterLabel={showSingleWallContent ? "Диаметр, мм" : undefined}
                 diameter={diameter}
                 diameters={availableFilters.diameters}
                 execution={execution}
