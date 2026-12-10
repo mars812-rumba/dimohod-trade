@@ -272,7 +272,7 @@ export async function CatalogCategoryView({
     : productResponse.items;
   const description = seoPage?.intro ?? category.description;
   const { intro, remainder: singleWallDescription } = showSingleWallContent
-    ? { ...splitSingleWallDescription(description), intro: "Одноконтурные (одностенные) трубы для дымохода можно выбрать по диаметру, длине, марке и толщине стали. Для замены существующей трубы проверьте диаметр и посадку соединения." }
+    ? { ...splitSingleWallDescription(description), intro: "Одноконтурные (одностенные) трубы используют как разгонный участок дымохода от отопительного прибора до утеплённой части системы. В каталоге можно выбрать исполнение по диаметру, длине, марке и толщине стали. Для замены существующей трубы проверьте диаметр и посадку соединения." }
     : { intro: description, remainder: "" };
 
   return (

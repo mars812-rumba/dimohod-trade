@@ -14,7 +14,7 @@ const load = getProducts => new Function("getProducts", `${compile(source)};retu
 const offer = (diameter, changes = {}) => ({
   category: { slug: "odnokonturnye-truby" }, slug: "odnostennyi-truba", product_kind: "труба",
   contour: "одностенный", diameter_mm: diameter, outer_diameter_mm: null, length_mm: 1000,
-  steel_grade: "AISI 304", wall_thickness_mm: "0.50", material: "нержавеющая сталь",
+  steel_grade: "AISI 304", wall_thickness_mm: "0.80", material: "нержавеющая сталь",
   selected_sku: `REAL-${diameter}`, selected_sku_id: `id-${diameter}`, price_rub: "1390.24", ...changes,
 });
 
@@ -29,7 +29,7 @@ test("server requests the exact execution, retaining current selected SKU and pr
   assert.deepEqual(offers.map(item => item.diameter_mm), [100, 115, 120, 150]);
   for (const options of requests) assert.deepEqual({ ...options, diameter: undefined }, {
     category: "odnokonturnye-truby", productKind: "труба", contour: "одностенный",
-    diameter: undefined, length: "1000", steelGrade: "AISI 304", material: "stainless", wallThickness: "0.5",
+    diameter: undefined, length: "1000", steelGrade: "AISI 304", material: "stainless", wallThickness: "0.8",
   });
   assert.equal(offers[1].selected_sku, "REAL-115");
   assert.equal(offers[1].price_rub, "1390.24");
@@ -38,7 +38,7 @@ test("server requests the exact execution, retaining current selected SKU and pr
 test("missing or mismatching executions are omitted without a family/diameter fallback", async () => {
   const mismatches = [
     { length_mm: 750 }, { diameter_mm: 180 }, { outer_diameter_mm: 215 },
-    { steel_grade: "AISI 430" }, { wall_thickness_mm: "0.8" },
+    { steel_grade: "AISI 430" }, { wall_thickness_mm: "0.5" },
     { material: "оцинковка" }, { contour: "сэндвич" }, { product_kind: "отвод" },
     { category: { slug: "sendvich-truby" } }, { selected_sku: null }, { selected_sku_id: null },
   ];
@@ -80,7 +80,7 @@ test("table renders three columns and plain exact-SKU anchors in server HTML", a
   };
   const html = await render([offer(100), offer(115)]);
   assert.equal((html.match(/<th scope="col"/g) ?? []).length, 3);
-  assert.equal((html.match(/Длина 1000 мм · сталь AISI 304 · толщина 0,5 мм/g) ?? []).length, 1);
+  assert.equal((html.match(/Длина 1000 мм · сталь AISI 304 · толщина 0,8 мм/g) ?? []).length, 1);
   assert.ok(html.includes('href="/product/odnostennyi-truba-d115?sku=REAL-115&amp;length=1000"'));
   assert.ok(html.includes('Открыть →</a>'));
   assert.ok(html.includes(new Intl.NumberFormat("ru-RU", { style: "currency", currency: "RUB", maximumFractionDigits: 0 }).format(1390.24)));

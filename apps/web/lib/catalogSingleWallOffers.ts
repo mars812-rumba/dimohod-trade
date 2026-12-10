@@ -8,7 +8,7 @@ function exactOffer(item: ProductListItem, diameter: number) {
     && item.contour === "одностенный"
     && item.diameter_mm === diameter && item.outer_diameter_mm === null
     && item.length_mm === 1000 && item.steel_grade === "AISI 304"
-    && Number(item.wall_thickness_mm) === 0.5
+    && Number(item.wall_thickness_mm) === 0.8
     && item.material === "нержавеющая сталь"
     && Boolean(item.selected_sku && item.selected_sku_id);
 }
@@ -19,7 +19,7 @@ export async function getSingleWallOffers(): Promise<ProductListItem[]> {
     const response = await getProducts({
       category: "odnokonturnye-truby", productKind: "труба", contour: "одностенный",
       diameter: `${diameter}:`, length: "1000", steelGrade: "AISI 304",
-      material: "stainless", wallThickness: "0.5",
+      material: "stainless", wallThickness: "0.8",
     }).catch(() => null);
     return response?.items.find(item => exactOffer(item, diameter));
   }));

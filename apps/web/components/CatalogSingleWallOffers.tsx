@@ -11,7 +11,7 @@ export async function CatalogSingleWallOffers() {
   return (
     <section className={styles.section} aria-labelledby="single-wall-offers-title" data-single-wall-offers>
       <h2 id="single-wall-offers-title">Исполнения и цены</h2>
-      <p className={styles.parameters}>Длина 1000 мм · сталь AISI 304 · толщина 0,5 мм</p>
+      <p className={styles.parameters}>Длина 1000 мм · сталь AISI 304 · толщина 0,8 мм</p>
       <table className={styles.table}>
         <caption className="sr-only">Цены за штуку и ссылки на исполнения одноконтурных труб</caption>
         <colgroup><col className={styles.diameterColumn} /><col className={styles.priceColumn} /><col className={styles.linkColumn} /></colgroup>

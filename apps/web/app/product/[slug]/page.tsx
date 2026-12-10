@@ -67,7 +67,7 @@ function selectSku(product: Product, key?: string, diameter?: string | null, len
   const pilotDefault = !key && lengthMm == null && product.slug === "odnostennyi-truba" && diameter === "100:"
     ? skus.find((sku) => sku.diameter_mm === 100 && sku.outer_diameter_mm === null
       && sku.length_mm === 1000 && sku.steel_grade === "AISI 304"
-      && Number(sku.wall_thickness_mm) === 0.5 && sku.material === "нержавеющая сталь")
+      && Number(sku.wall_thickness_mm) === 0.8 && sku.material === "нержавеющая сталь")
     : undefined;
   return (
     skus.find((sku) => sku.id === key || sku.article === key || sku.slug === key) ??
