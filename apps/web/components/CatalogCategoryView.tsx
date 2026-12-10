@@ -18,6 +18,7 @@ import { CatalogSingleWallOffers } from "@/components/CatalogSingleWallOffers";
 import { CatalogTerminationHelp } from "@/components/CatalogTerminationHelp";
 import { catalogTerminationHelp } from "@/lib/catalogTerminationHelp";
 import { splitSingleWallDescription } from "@/lib/catalogSingleWallOffers";
+import { catalogPipeLengthCards } from "@/lib/catalogPipeLengths";
 import {
   catalogCategoryPath,
   catalogFilteredHeading,
@@ -36,7 +37,7 @@ import {
   type CategoryNode,
   type ProductSeoPage,
 } from "@/lib/api";
-import { productPublicPath } from "@/lib/productUrls";
+import { productPublicPath, productSelectionPath } from "@/lib/productUrls";
 import { filterVariantItems } from "@/lib/variantSelection";
 
 const PAGE_SIZE = 48;
@@ -115,6 +116,8 @@ export async function CatalogCategoryView({
     ? "1000"
     : undefined;
   const allLengthsRequested = query.length === "all";
+  const showPipeLengths = !seoPage && ["odnokonturnye-truby", "sendvich-truby"].includes(category.slug)
+    && (!query.length || allLengthsRequested);
   const length = allLengthsRequested
     ? undefined
     : selectedFilter(query.length, availableFilters.lengths)
@@ -137,7 +140,8 @@ export async function CatalogCategoryView({
     combinationValue,
   );
   if (
-    innerThickness
+    innerCombinations.length
+    && innerThickness
     && !innerCombinations.some((combination) => combination.inner_thickness === innerThickness)
   ) {
     innerThickness = undefined;
@@ -167,13 +171,13 @@ export async function CatalogCategoryView({
     inner_thickness: innerThickness,
     outer_pipe: appliedOuterPipe,
     execution,
-    length: allLengthsRequested ? "all" : length,
+    length: showPipeLengths || allLengthsRequested ? "all" : length,
     page: query.page,
   };
   const extraFacets = [{
     name: "length",
     label: "Длина L",
-    value: allLengthsRequested ? "all" : length,
+    value: showPipeLengths || allLengthsRequested ? "all" : length,
     options: availableFilters.lengths,
     allValue: defaultLength ? "all" : "",
   }];
@@ -188,7 +192,7 @@ export async function CatalogCategoryView({
       material,
       outerSteelGrade: outerSteel,
       outerMaterial,
-      length,
+      length: showPipeLengths ? "1000" : length,
       wallThickness: innerThickness,
       outerWallThickness: outerThickness,
       angle,
@@ -201,6 +205,7 @@ export async function CatalogCategoryView({
     }),
     getProductSeoPages(),
   ]);
+  const displayProducts = showPipeLengths ? await catalogPipeLengthCards(productResponse.items) : productResponse.items;
   const totalPages = Math.max(1, Math.ceil(productResponse.total / PAGE_SIZE));
   if (productResponse.total > 0 && page > totalPages) notFound();
 
@@ -225,15 +230,17 @@ export async function CatalogCategoryView({
           item: absoluteUrl(item.path),
         })),
       },
-      ...(productResponse.items.length ? [{
+      ...(displayProducts.length ? [{
         "@type": "ItemList",
         url: canonicalUrl,
-        numberOfItems: productResponse.total,
-        itemListElement: productResponse.items.map((product, index) => ({
+        numberOfItems: showPipeLengths ? displayProducts.length : productResponse.total,
+        itemListElement: displayProducts.map((product, index) => ({
           "@type": "ListItem",
           position: offset + index + 1,
           name: product.name,
-          url: absoluteUrl(productPublicPath(product.slug, product)),
+          url: absoluteUrl(showPipeLengths
+            ? productSelectionPath(product.slug, product, product.selected_sku)
+            : productPublicPath(product.slug, product)),
         })),
       }] : []),
     ],
@@ -370,13 +377,14 @@ export async function CatalogCategoryView({
             </form>
           </details>
 
-          {productResponse.items.length ? (
+          {displayProducts.length ? (
             <div className="catalog-products-grid">
-              {productResponse.items.map((product) => (
+              {displayProducts.map((product) => (
                 <CatalogProductCard
                   diameterLinks={diameterPagesByProduct.get(product.slug)}
-                  key={product.id}
+                  key={showPipeLengths ? `${product.id}-${product.selected_sku_id}` : product.id}
                   product={product}
+                  showLength={showPipeLengths}
                 />
               ))}
             </div>

@@ -109,11 +109,13 @@ function catalogSpecs(product: ProductListItem, limit = 5) {
 export function CatalogProductCard({
   product,
   diameterLinks = [],
+  showLength = false,
 }: {
   product: ProductListItem;
   diameterLinks?: CatalogDiameterLink[];
+  showLength?: boolean;
 }) {
-  const specs = catalogSpecs(product);
+  const specs = catalogSpecs(product, showLength ? 7 : 5);
   const steelBadges = steelSelectionBadges(product);
   const hasLaserWeldedSeam = isLaserWeldedPipe(product);
   const href = productSelectionPath(product.slug, product, product.selected_sku);
@@ -170,7 +172,7 @@ export function CatalogProductCard({
       </Link>
       <div className="catalog-product-body">
         <p className="meta">{product.category.name}</p>
-        <h3><Link href={href}>{product.name}</Link></h3>
+        <h3><Link href={href}>{product.name}{showLength && product.length_mm !== null ? ` — ${product.length_mm} мм` : ""}</Link></h3>
         {diameterLinks.length ? (
           <nav
             aria-label={`Диаметры для ${product.name}`}
@@ -218,7 +220,7 @@ export function CatalogProductCard({
           <div className="catalog-product-footer">
           <strong>{formatPrice(product.price_rub)}</strong>
           <Link href={href}>
-            {executionCountLabel(product.sku_count)} <ArrowRight size={14} />
+            {showLength ? "Открыть" : executionCountLabel(product.sku_count)} <ArrowRight size={14} />
           </Link>
           </div>
       </div>
