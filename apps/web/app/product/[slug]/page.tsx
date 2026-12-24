@@ -14,7 +14,7 @@ import { ensureDiameterInTitle, normalizeProductParameterSpacing } from "@/lib/p
 import { productFaqItems } from "@/lib/productFaq";
 import { productOfferAvailability } from "@/lib/productAvailability";
 import { getReadyKits } from "@/lib/readyKits";
-import { productReadyKitMemberships } from "@/lib/productReadyKits";
+import { productReadyKitMemberships, productFamilyKitVariants } from "@/lib/productReadyKits";
 import { purchaseMetadata } from "@/lib/commercialMetadata";
 
 type ProductPageProps = {
@@ -425,13 +425,13 @@ export default async function ProductPage({ params, searchParams }: ProductPageP
   // Render the selected variant's existing compatibility rules on the server.
   // Do not cache prices here or make a failed recommendations request hide the
   // main product; the client can retry through its existing loading mechanism.
-  const [compatibleProducts, readyKitMemberships] = await Promise.all([
+  const [compatibleProducts, publishedKits] = await Promise.all([
     getCompatibleProducts(product.slug, initialSku.id, { fresh: true })
     .catch(() => {
       console.warn("Product compatibility unavailable during server rendering");
       return [];
     }),
-    getReadyKits().then(productReadyKitMemberships).catch(() => {
+    getReadyKits().catch(() => {
       console.warn("Published ready-kit specifications unavailable during server rendering");
       return [];
     }),
@@ -447,7 +447,8 @@ export default async function ProductPage({ params, searchParams }: ProductPageP
       <ProductExperience
         product={initialProduct}
         initialSkuKey={initialSku.id}
-        readyKitMemberships={readyKitMemberships}
+        readyKitMemberships={productReadyKitMemberships(publishedKits)}
+        familyKitVariants={productFamilyKitVariants(publishedKits, product.slug)}
         returnToQuickEstimate={fromQuickEstimate}
       />
     </>

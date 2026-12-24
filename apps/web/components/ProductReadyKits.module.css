@@ -4,4 +4,7 @@
 .links a { display: inline-flex; align-items: center; min-height: 44px; max-width: 100%; padding: 6px 0; color: var(--accent-strong); font-size: 14px; font-weight: 600; line-height: 1.45; text-decoration: underline; text-underline-offset: 3px; overflow-wrap: anywhere; }
 .links a:hover { text-decoration-thickness: 2px; }
 .links a:focus-visible { outline: 2px solid var(--accent-strong); outline-offset: 3px; }
+.note { margin: 12px 0; font-size: 14px; line-height: 1.65; }
+.variant { display: grid; gap: 4px; margin: 12px 0 0; font-size: 14px; line-height: 1.6; overflow-wrap: anywhere; }
+.variant span { color: var(--muted); }
 @media (max-width: 700px) { .links { grid-template-columns: 1fr; } }
