@@ -37,9 +37,10 @@ Drop-in `/etc/systemd/system/dimohod-deploy.service.d/resources.conf` огран
 только релиз: MemoryHigh=1536M, MemoryMax=2G, MemorySwapMax=2G, CPUQuota=100%,
 Nice=10, IOWeight=50. Приложение осталось на `705126a24ef1`, службы не перезапускались.
 
-В исходниках подготовлены memory preflight до создания релиза, один worker,
-webpackMemoryOptimizations и V8 old-space 1024 МиБ только для build. Эти правки
-применятся при следующем `/ship`. Само уменьшение числа файлов релиза не
+Memory preflight до создания релиза, один worker, webpackMemoryOptimizations
+и V8 old-space 1024 МиБ только для build опубликованы в `a2e9651e30f3`
+(`20261224T102532Z-a2e9651e30f3`). Readiness и независимый мониторинг прошли;
+в журнале службы релиза peak памяти 1,4 ГиБ. Само уменьшение числа файлов релиза не
 заменяет ресурсную защиту: Next.js собирается полностью. Поэтапное включение
 Метрики и приёмка: `docs/releases/2026-12-24-staged-release.md`.
 
