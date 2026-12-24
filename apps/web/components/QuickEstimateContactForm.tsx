@@ -4,6 +4,7 @@ import { type FormEvent, useEffect, useId, useRef, useState } from "react";
 import { IconArrowRight as ArrowRight } from "@tabler/icons-react";
 import { chimneyEstimateLeadPayload, type ChimneyEstimate } from "@/lib/chimneyEstimate";
 import { METRIKA_GOALS, reachMetrikaGoal } from "@/lib/metrika";
+import { trackQuickEstimateFunnel } from "@/lib/quickEstimateAnalytics";
 import { isQuickEstimateLead, quickEstimateContact, type QuickEstimateLead } from "@/lib/quickEstimateLead";
 import { PersonalDataConsent } from "./PersonalDataConsent";
 import { PhoneContactFields } from "./PhoneContactFields";
@@ -65,6 +66,7 @@ export function QuickEstimateContactForm({ estimate, source, apiBaseUrl, disable
       const details = { source, path: window.location.pathname };
       reachMetrikaGoal(METRIKA_GOALS.leadSubmitted, details);
       reachMetrikaGoal(METRIKA_GOALS.quickEstimateContactSent, details);
+      trackQuickEstimateFunnel("contact", details);
       onSubmitted(lead);
     } catch (error) {
       if (!mounted.current) return;
