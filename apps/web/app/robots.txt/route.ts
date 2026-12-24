@@ -11,7 +11,7 @@ export function GET() {
     "User-agent: *",
     "Allow: /",
     `Disallow: ${publicPath("/admin")}`,
-    "Clean-param: utm_source&utm_medium&utm_campaign&utm_content&utm_term&yclid&ysclid&gclid",
+    "Clean-param: utm_source&utm_medium&utm_campaign&utm_content&utm_term&yclid&ysclid&gclid&etext&ybaip",
     `Clean-param: diameter&inner_pipe&inner_thickness&outer_pipe&execution&length&page ${publicPath("/catalog/")}`,
     `Clean-param: sku&length ${publicPath("/product/")}`,
     `Clean-param: profile&route&object&edit ${publicPath("/configurator")}`,
