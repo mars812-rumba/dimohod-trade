@@ -1,0 +1,27 @@
+﻿group,query,period_start,period_end,region_scope,device,search_location,status,impressions,clicks,impression_weighted_mean_position,main_landing_path,impressions_before_14_dec,position_before_14_dec,includes_anomalous_window
+Одноконтурные трубы,одноконтурные трубы,2026-12-07,2026-12-20,all_regions,ALL,WEB_LOCATION,not_in_complete_query_export,,,,,,,yes
+Одноконтурные трубы,одноконтурная труба купить,2026-12-07,2026-12-20,all_regions,ALL,WEB_LOCATION,not_in_complete_query_export,,,,,,,yes
+Одноконтурные трубы,одноконтурные трубы для дымохода,2026-12-07,2026-12-20,all_regions,ALL,WEB_LOCATION,not_in_complete_query_export,,,,,,,yes
+Одноконтурные трубы,одноконтурная труба 100 мм,2026-12-07,2026-12-20,all_regions,ALL,WEB_LOCATION,not_in_complete_query_export,,,,,,,yes
+Одноконтурные трубы,одноконтурная труба 115 мм,2026-12-07,2026-12-20,all_regions,ALL,WEB_LOCATION,not_in_complete_query_export,,,,,,,yes
+Одноконтурные трубы,одноконтурная труба 150 мм,2026-12-07,2026-12-20,all_regions,ALL,WEB_LOCATION,not_in_complete_query_export,,,,,,,yes
+Одноконтурные трубы,одностенная труба для дымохода,2026-12-07,2026-12-20,all_regions,ALL,WEB_LOCATION,not_in_complete_query_export,,,,,,,yes
+Одноконтурные трубы,труба для дымохода aisi 304,2026-12-07,2026-12-20,all_regions,ALL,WEB_LOCATION,not_in_complete_query_export,,,,,,,yes
+Покупка и монтаж,дымоходы спб,2026-12-07,2026-12-20,all_regions,ALL,WEB_LOCATION,observed,3,0,38.33,/,0,,yes
+Покупка и монтаж,дымоходы в санкт петербурге,2026-12-07,2026-12-20,all_regions,ALL,WEB_LOCATION,observed,4,0,20.5,/,0,,yes
+Покупка и монтаж,купить дымоход,2026-12-07,2026-12-20,all_regions,ALL,WEB_LOCATION,not_in_complete_query_export,,,,,,,yes
+Покупка и монтаж,купить дымоход спб,2026-12-07,2026-12-20,all_regions,ALL,WEB_LOCATION,not_in_complete_query_export,,,,,,,yes
+Покупка и монтаж,дымоход под ключ,2026-12-07,2026-12-20,all_regions,ALL,WEB_LOCATION,observed,5,0,12.0,/,1,19.0,yes
+Покупка и монтаж,купить дымоход с установкой,2026-12-07,2026-12-20,all_regions,ALL,WEB_LOCATION,observed,2,0,12.5,/,0,,yes
+Покупка и монтаж,монтаж дымоходов под ключ,2026-12-07,2026-12-20,all_regions,ALL,WEB_LOCATION,observed,1,0,26.0,/,0,,yes
+Покупка и монтаж,монтаж дымохода спб и ло,2026-12-07,2026-12-20,all_regions,ALL,WEB_LOCATION,observed,2,0,22.0,/,1,18.0,yes
+Покупка и монтаж,дымоход монтаж спб,2026-12-07,2026-12-20,all_regions,ALL,WEB_LOCATION,observed,2,0,16.0,/,1,17.0,yes
+Покупка и монтаж,купить комплект дымохода в спб,2026-12-07,2026-12-20,all_regions,ALL,WEB_LOCATION,observed,1,0,39.0,/,0,,yes
+Покупка и монтаж,комплект дымохода через стену 3 м,2026-12-07,2026-12-20,all_regions,ALL,WEB_LOCATION,observed,18,4,10.13,/komplekty/cherez-stenu-3m-d115,0,,yes
+Покупка и монтаж,сэндвич труба для дымохода купить,2026-12-07,2026-12-20,all_regions,ALL,WEB_LOCATION,not_in_complete_query_export,,,,,,,yes
+Производство,производство модульных дымоходов спб,2026-12-07,2026-12-20,all_regions,ALL,WEB_LOCATION,observed,169,109,2.06,/,0,,yes
+Производство,производство дымоходов в спб,2026-12-07,2026-12-20,all_regions,ALL,WEB_LOCATION,observed,96,65,3.56,/,0,,yes
+Производство,дымоход на заказ спб нержавейка,2026-12-07,2026-12-20,all_regions,ALL,WEB_LOCATION,observed,108,60,2.21,/,0,,yes
+Производство,изготовление дымоходов из нержавеющей стали на заказ в спб,2026-12-07,2026-12-20,all_regions,ALL,WEB_LOCATION,observed,33,16,3.18,/,0,,yes
+Конфигуратор,конструктор дымохода онлайн,2026-12-07,2026-12-20,all_regions,ALL,WEB_LOCATION,observed,183,119,2.28,/configurator,6,7.13,yes
+Конфигуратор,расчет дымохода онлайн,2026-12-07,2026-12-20,all_regions,ALL,WEB_LOCATION,observed,5,0,7.8,/configurator,1,24.0,yes
