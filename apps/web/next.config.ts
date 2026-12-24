@@ -12,7 +12,12 @@ const nextConfig: NextConfig = {
   htmlLimitedBots: /.*/,
   // Optional isolated output directory for local production verification.
   distDir: process.env.NEXT_DIST_DIR || ".next",
-  experimental: { inlineCss: true },
+  experimental: {
+    inlineCss: true,
+    ...(process.env.DIMOHOD_LOW_MEMORY_BUILD === "1"
+      ? { cpus: 1, webpackMemoryOptimizations: true }
+      : {}),
+  },
   images: { qualities: [72, 75, 76, 78, 80, 82, 84, 86, 88] },
   async headers() {
     const imageCacheHeaders = [

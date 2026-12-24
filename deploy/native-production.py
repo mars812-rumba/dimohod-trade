@@ -17,6 +17,7 @@ from urllib.request import urlopen
 
 sys.path.insert(0, str(Path(__file__).parent / 'native-runtime'))
 from release_maintenance import ensure_space, maintain
+from build_resources import build_environment, ensure_build_memory
 
 SOURCE = Path(__file__).resolve().parents[1]
 BASE = Path('/home/dimohod-production')
@@ -100,6 +101,7 @@ def main():
     changed += subprocess.check_output(['git', 'ls-files', '--others', '--exclude-standard', '-z'], cwd=SOURCE).decode().split('\0')
     if any(path and not is_protected_commit_path(path) for path in changed):
         raise SystemExit('Commit all source changes first: /push or /ship.')
+    ensure_build_memory()
     # Under the deploy lock, before allocating a new build or stopping services.
     maintain(BASE, RUNTIME)
     ensure_space(BASE, minimum_gib=8)
@@ -130,7 +132,7 @@ def main():
         run('cp', '-al', str(previous/'node_modules'), str(release/'node_modules'))
     else:
         run(str(RUNTIME/'node/bin/npm'), 'ci', '--no-audit', '--no-fund', cwd=release, env=env)
-    run(str(RUNTIME/'node/bin/node'), str(release/'node_modules/next/dist/bin/next'), 'build', str(release/'apps/web'), cwd=release, env=env)
+    run(str(RUNTIME/'node/bin/node'), str(release/'node_modules/next/dist/bin/next'), 'build', str(release/'apps/web'), cwd=release, env=build_environment(env))
     cache = release/'apps/web/.next/cache'
     cache.mkdir(exist_ok=True)
     run('chown', '-R', 'dimohod:dimohod', str(release/'apps/web/.next'))

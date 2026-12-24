@@ -28,6 +28,21 @@ curl --resolve dimohod-trade.pro:443:127.0.0.1 https://dimohod-trade.pro/api/v1/
 /home/dimohod-production-runtime/venv/bin/python /home/dimohod-production-runtime/check_https.py
 ```
 
+## Ресурсы сборки — 24 декабря 2026
+
+После таймаута релиза `d5466ddc6c13` на VPS с 3,7 ГиБ RAM и без swap установлен
+отдельный swap-файл 4 ГиБ с systemd-автозапуском. Установщик:
+`deploy/install-build-resources.py --apply` (только на production).
+Drop-in `/etc/systemd/system/dimohod-deploy.service.d/resources.conf` ограничивает
+только релиз: MemoryHigh=1536M, MemoryMax=2G, MemorySwapMax=2G, CPUQuota=100%,
+Nice=10, IOWeight=50. Приложение осталось на `705126a24ef1`, службы не перезапускались.
+
+В исходниках подготовлены memory preflight до создания релиза, один worker,
+webpackMemoryOptimizations и V8 old-space 1024 МиБ только для build. Эти правки
+применятся при следующем `/ship`. Само уменьшение числа файлов релиза не
+заменяет ресурсную защиту: Next.js собирается полностью. Поэтапное включение
+Метрики и приёмка: `docs/releases/2026-12-24-staged-release.md`.
+
 ## Что работает и ограничения данных
 
 26 категорий, 36 семейств, 6982 SKU, 11 правил, миграция `202611130002`. Для всех 36 семейств загружены редактируемые FAQ: 72 опубликованных вопроса и ответа, по два на семейство.

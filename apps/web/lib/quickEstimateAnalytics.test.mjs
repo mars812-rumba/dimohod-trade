@@ -136,17 +136,16 @@ function formSetup({ status = 201, payload = { status: "accepted", id: "a".repea
   });
   vm.runInContext(compile(read("quickEstimateLead.ts")), app.context);
   vm.runInContext(compile(read("../components/QuickEstimateContactForm.tsx"), true), app.context);
-  const form = app.context.QuickEstimateContactForm({ estimate: {}, source, apiBaseUrl: "", disabled, onSubmitted: () => app.trackQuickEstimateFunnel("result", { source }) });
+  const form = app.context.QuickEstimateContactForm({ estimate: {}, source, apiBaseUrl: "", disabled, onSubmitted: () => {} });
   const submit = fields => form.props.onSubmit({ preventDefault() {}, currentTarget: { contact: "+79991234567", contact_method: "phone", personal_data_consent: "true", ...fields } });
   return { ...app, requests, submit };
 }
 
-test("accepted form saves the contact before revealing the result, preserving business goals", async () => {
+test("stage 1 form preserves business goals without activating the v2 funnel", async () => {
   const app = formSetup();
-  app.trackQuickEstimateFunnel("start", { source });
   await app.submit();
   assert.equal(app.requests.length, 1);
-  assert.deepEqual(app.calls.map(call => call[2]), ["quick_estimate_start_v2", "lead_submitted", "quick_estimate_contact_sent", "quick_estimate_contact_saved_v2", "quick_estimate_result_shown_v2"]);
+  assert.deepEqual(app.calls.map(call => call[2]), ["lead_submitted", "quick_estimate_contact_sent"]);
 });
 
 test("failed, unaccepted or incomplete receipts do not emit contact or result", async () => {
@@ -176,14 +175,8 @@ test("analytics opt-out does not block saving and revealing the estimate", async
   assert.equal(app.calls.length, 0);
 });
 
-test("component keeps start on user actions and result behind saved contact and successful matching", () => {
-  const quick = read("../components/HomeQuickEstimate.tsx");
-  assert.match(quick, /trackQuickEstimateStart\("objectType"\)/);
-  assert.match(quick, /trackQuickEstimateStart\("equipmentStatus"\)/);
-  assert.match(quick, /trackQuickEstimateStart\("equipmentType"\)/);
-  assert.match(quick, /trackQuickEstimateStart\("outlet"\)/);
-  assert.match(quick, /step === 4 && lead && matchStatus === "ready" && estimate\?\.lines\.length && calculation && !calculation\.errors\.length/);
-  assert.match(quick, /resetQuickEstimateFunnel\(leadSource\)/);
-  assert.doesNotMatch(read("../components/ChimneyConfigurator.tsx"), /trackQuickEstimateFunnel/);
-  assert.doesNotMatch(read("../components/EstimateCallbackRequest.tsx"), /trackQuickEstimateFunnel/);
+test("stage 1 keeps the v2 library disconnected from live components", () => {
+  for (const component of ["HomeQuickEstimate", "QuickEstimateContactForm", "ChimneyConfigurator", "EstimateCallbackRequest"]) {
+    assert.doesNotMatch(read("../components/" + component + ".tsx"), /trackQuickEstimateFunnel|resetQuickEstimateFunnel/);
+  }
 });

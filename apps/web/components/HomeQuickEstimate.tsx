@@ -3,7 +3,6 @@
 import Image from "next/image";
 import Link from "next/link";
 import { trackSolutionsCalculator, resetSolutionsCalculatorAnalytics } from "@/lib/solutionsCalculatorAnalytics";
-import { trackQuickEstimateFunnel, resetQuickEstimateFunnel } from "@/lib/quickEstimateAnalytics";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   IconArrowRight as ArrowRight,
@@ -506,16 +505,9 @@ export function HomeQuickEstimate({
     : step === 2 ? Boolean(route) && !choosingRoute && (route === "ceiling" || Number(outdoorHeight) > 0)
     : false;
 
-  function trackQuickEstimateStart(firstField: string) {
-    const details = { first_field: firstField, source: leadSource };
-    trackSolutionsCalculator("start", details);
-    trackQuickEstimateFunnel("start", details);
-  }
-
   function restart() {
     try { window.sessionStorage.removeItem(QUICK_ESTIMATE_RETURN_KEY); } catch { /* Storage may be disabled. */ }
     resetSolutionsCalculatorAnalytics();
-    resetQuickEstimateFunnel(leadSource);
     setStep(firstStep);
     setObjectType(fixedObjectType ?? null);
     setEquipmentType(fixedEquipmentType ?? (fixedObjectType === "banya" ? "bania" : ""));
@@ -561,7 +553,6 @@ export function HomeQuickEstimate({
   useEffect(() => {
     if (step === 4 && lead && matchStatus === "ready" && estimate?.lines.length && calculation && !calculation.errors.length) {
       trackSolutionsCalculator("result", { scenario: answers?.objectType ?? "quick", source: leadSource });
-      trackQuickEstimateFunnel("result", { scenario: answers?.objectType ?? "quick", source: leadSource });
     }
   }, [step, matchStatus, lead, estimate, calculation, answers?.objectType, leadSource]);
 
@@ -596,7 +587,7 @@ export function HomeQuickEstimate({
                 {objectChoices.map((choice) => <button className={`${styles.choice} ${objectType === choice.id ? styles.selected : ""}`} key={choice.id} onClick={() => {
                   setObjectType(choice.id);
                   if (choice.id === "banya") setEquipmentType("bania");
-                  trackQuickEstimateStart("objectType");
+                  trackSolutionsCalculator("start",{first_field:"objectType",source:leadSource});
                 }} type="button" aria-pressed={objectType === choice.id}>
                   <Image alt="" aria-hidden height={96} src={withBase(choice.icon, assetBasePath)} unoptimized width={96} />
                   <span className={styles.largeChoiceLabel}>{choice.label}</span>
@@ -610,19 +601,19 @@ export function HomeQuickEstimate({
                 <span>Отопитель</span>
                 <select value={equipmentStatus ?? "installed"} onChange={(event) => {
                   setEquipmentStatus(event.target.value as EquipmentStatus);
-                  trackQuickEstimateStart("equipmentStatus");
+                  trackSolutionsCalculator("start", { first_field: "equipmentStatus", source: leadSource });
                 }}>
                   {statusChoices.map((choice) => <option key={choice.id} value={choice.id}>{choice.label}</option>)}
                 </select>
               </label>
               <div className={styles.compactChoices}>
-                {statusChoices.map((choice) => <button className={`${styles.choice} ${equipmentStatus === choice.id ? styles.selected : ""}`} key={choice.id} onClick={() => {setEquipmentStatus(choice.id);trackQuickEstimateStart("equipmentStatus")}} type="button" aria-pressed={equipmentStatus === choice.id}>{choice.label}</button>)}
+                {statusChoices.map((choice) => <button className={`${styles.choice} ${equipmentStatus === choice.id ? styles.selected : ""}`} key={choice.id} onClick={() => {setEquipmentStatus(choice.id);trackSolutionsCalculator("start",{first_field:"equipmentStatus",source:leadSource})}} type="button" aria-pressed={equipmentStatus === choice.id}>{choice.label}</button>)}
               </div>
               <p className={styles.subheading}>Тип отопителя <span className={styles.optionalHint}>(необязательно)</span></p>
               <div className={`${styles.choices} ${styles.heaterChoices}`}>
                 {availableHeaterChoices.map((choice) => <button className={`${styles.choice} ${equipmentType === choice.id ? styles.selected : ""}`} disabled={Boolean(fixedEquipmentType)} key={choice.id} onClick={() => {
                   if (!fixedEquipmentType) setEquipmentType(equipmentType === choice.id ? "" : choice.id);
-                  if (!fixedEquipmentType) trackQuickEstimateStart("equipmentType");
+                  if (!fixedEquipmentType) trackSolutionsCalculator("start",{first_field:"equipmentType",source:leadSource});
                 }} type="button" aria-pressed={equipmentType === choice.id}>
                   <Image alt="" aria-hidden height={64} src={withBase(choice.icon, assetBasePath)} unoptimized width={64} />{choice.label}
                 </button>)}
@@ -631,7 +622,7 @@ export function HomeQuickEstimate({
                 <div>
                   <p className={styles.subheading}>Выход патрубка</p>
                   <div className={`${styles.choices} ${styles.outletChoices}`}>
-                    {outletChoices.map((choice) => <button className={`${styles.choice} ${outlet === choice.id ? styles.selected : ""}`} key={choice.id} onClick={() => {setOutlet(choice.id);trackQuickEstimateStart("outlet")}} type="button" aria-pressed={outlet === choice.id}>
+                    {outletChoices.map((choice) => <button className={`${styles.choice} ${outlet === choice.id ? styles.selected : ""}`} key={choice.id} onClick={() => {setOutlet(choice.id);trackSolutionsCalculator("start",{first_field:"outlet",source:leadSource})}} type="button" aria-pressed={outlet === choice.id}>
                       <Image alt="" aria-hidden height={72} src={withBase(choice.icon, assetBasePath)} unoptimized width={72} />{choice.label}
                     </button>)}
                   </div>
