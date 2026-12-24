@@ -33,6 +33,16 @@ async function productExists(request: NextRequest) {
 }
 
 export async function middleware(request: NextRequest) {
+  // Legacy home search no longer changes this page. Keep q intact everywhere
+  // else: the public API and admin screens still use it for real searches.
+  if (request.nextUrl.pathname === "/") {
+    if ((request.method === "GET" || request.method === "HEAD") && request.nextUrl.searchParams.has("q")) {
+      const url = request.nextUrl.clone();
+      url.searchParams.delete("q");
+      return NextResponse.redirect(url, { status: 301 });
+    }
+    return NextResponse.next();
+  }
   if (request.nextUrl.pathname.endsWith("/komplekty")) return NextResponse.next();
   if (request.nextUrl.pathname.includes("/komplekty/")) {
     const slug = request.nextUrl.pathname.split("/").filter(Boolean).at(-1) ?? "";
@@ -62,6 +72,7 @@ export async function middleware(request: NextRequest) {
 
 export const config = {
   matcher: [
+    "/",
     "/admin",
     "/admin/catalog/:path*",
     "/admin/customers/:path*",

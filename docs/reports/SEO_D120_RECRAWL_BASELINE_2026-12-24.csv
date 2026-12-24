@@ -1,0 +1,4 @@
+﻿url,checked_at_utc,reported_in_search,latest_event,last_exclusion_reason,latest_event_date,indexed_version_date,http_status,canonical,robots,new_block,recrawl_task_id,recrawl_state
+https://dimohod-trade.pro/product/odnostennyi-truba-d120,2026-12-24T15:49:07.325983+00:00,not_in_current_list,REMOVED_FROM_SEARCH,LOW_QUALITY,2026-12-14T00:00:00.000+03:00,,200,https://dimohod-trade.pro/product/odnostennyi-truba-d120,"index, follow",True,06443170-ffb2-11f1-9ff5-89b266da952c,IN_PROGRESS
+https://dimohod-trade.pro/product/odnostennyi-truba-d115,2026-12-24T15:49:07.325983+00:00,yes,APPEARED_IN_SEARCH,,2026-12-21T00:00:00.000+03:00,2026-11-30T19:11:49.000+03:00,200,https://dimohod-trade.pro/product/odnostennyi-truba-d115,"index, follow",False,,
+https://dimohod-trade.pro/product/odnostennyi-truba-d150,2026-12-24T15:49:07.325983+00:00,yes,,,,2026-12-12T19:52:44.000+03:00,200,https://dimohod-trade.pro/product/odnostennyi-truba-d150,"index, follow",False,,
