@@ -4,8 +4,8 @@ import styles from "./CatalogSingleWallOffers.module.css";
 
 const appBasePath = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 
-export async function CatalogSingleWallOffers() {
-  const offers = await getSingleWallOffers();
+export async function CatalogSingleWallOffers({ diameters }: { diameters: string[] }) {
+  const offers = await getSingleWallOffers(diameters);
   if (!offers.length) return null;
 
   return (

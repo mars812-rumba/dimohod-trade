@@ -314,7 +314,9 @@ export async function CatalogCategoryView({
             <p className="lead catalog-category-description">{showSandwichContent ? "Сравните диаметры, длину и материалы сэндвич-труб. Откройте нужное исполнение или уточните параметры в фильтрах." : intro}</p>
           ) : null}
 
-          {showSingleWallContent ? <CatalogSingleWallOffers /> : null}
+          {showSingleWallContent ? <CatalogSingleWallOffers
+            diameters={availableFilters.diameters.map(item => item.value)}
+          /> : null}
 
           {showSandwichContent ? (
             <CatalogSandwichOffers
