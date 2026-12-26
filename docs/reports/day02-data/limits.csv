@@ -1,0 +1,3 @@
+﻿phase,checked_at_utc,serp_used,serp_total,serp_remaining,frequency_used,frequency_total,new_project_created,paid_actions
+before,2026-12-26T10:11:59.619000+00:00,60,1000,940,10,10,no,none
+after,2026-12-26T10:31:38.520000+00:00,60,1000,940,10,10,no,none

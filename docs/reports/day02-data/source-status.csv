@@ -1,0 +1,32 @@
+﻿id,url,checked_at_utc,method,status,browser_status,limitation
+our-roof,https://dimohod-trade.pro/komplekty/cherez-perekrytie-4m-d115,2026-12-26T10:14:19.270126+00:00,SSR GET,200,200,No competitor forms or private accounts used
+ogner-category,https://www.ogner.ru/catalog/dymokhody/,2026-12-26T10:12:53.242696+00:00,SSR GET,200,not_checked,No competitor forms or private accounts used
+met-home,https://metallik.ru/,2026-12-26T10:14:15.461032+00:00,SSR GET,200,200,No competitor forms or private accounts used
+our-wall,https://dimohod-trade.pro/komplekty/cherez-stenu-3m-d115,2026-12-26T10:14:19.140421+00:00,SSR GET,200,200,No competitor forms or private accounts used
+our-pech,https://dimohod-trade.pro/solutions/pech,2026-12-26T10:14:18.743600+00:00,SSR GET,200,200,No competitor forms or private accounts used
+pd-home,https://pechdvor.ru/,2026-12-26T10:12:53.179990+00:00,SSR GET,200,200,No competitor forms or private accounts used
+mk-ferrum,https://www.m-kamin.ru/products/smoke/ferrum-komplekty.html,2026-12-26T10:14:14.682172+00:00,SSR GET,200,403,Browser 403 not bypassed
+mk-banya,https://www.m-kamin.ru/products/smoke/bannyh-pechey.html,2026-12-26T10:12:51.447311+00:00,SSR GET,200,403,Browser 403 not bypassed
+our-category,https://dimohod-trade.pro/komplekty,2026-12-26T10:14:18.540351+00:00,SSR GET,200,200,No competitor forms or private accounts used
+met-wall,https://metallik.ru/catalog/dymokhody/komplekt_dymokhoda/komplekt_dymokhoda_modulnyy_uglovoy_5_m/,2026-12-26T10:14:15.459859+00:00,SSR GET,200,200,No competitor forms or private accounts used
+local-home,https://dimohod.spb.ru/,2026-12-26T10:12:52.666164+00:00,SSR GET,200,200,No competitor forms or private accounts used
+pech-wall,https://spb.pech.ru/catalog/dymokhody-komplektami/gotovyy_komplekt_dymokhoda_lyuks_d_115_mm_nerzh_prokhod_cherez_stenu_verkhniy_vykhod/,2026-12-26T10:14:15.896539+00:00,SSR GET,200,200,No competitor forms or private accounts used
+met-category,https://metallik.ru/catalog/dymokhody/komplekt_dymokhoda/,2026-12-26T10:12:52.383104+00:00,SSR GET,200,200,No competitor forms or private accounts used
+pechnoy-banya,https://www.pechnoydom.ru/catalog/dymohody-dlya-bani,2026-12-26T10:12:54.141256+00:00,SSR GET,200,not_checked,No competitor forms or private accounts used
+met-straight,https://metallik.ru/catalog/dymokhody/komplekt_dymokhoda/komplekt_dymokhoda_modulnyy_pryamoy_4_m/,2026-12-26T10:14:14.770607+00:00,SSR GET,200,200,No competitor forms or private accounts used
+kaminru-category,https://kaminru.ru/catalog/dymokhody/dymokhod_komplekty/,2026-12-26T10:12:53.182244+00:00,SSR GET,200,not_checked,No competitor forms or private accounts used
+pd-banya,https://pechdvor.ru/dymohody/dymohody-dlya-bani/,2026-12-26T10:14:16.650619+00:00,SSR GET,200,200,No competitor forms or private accounts used
+pech-category,https://spb.pech.ru/catalog/dymokhody-komplektami/,2026-12-26T10:12:51.448956+00:00,SSR GET,200,200,No competitor forms or private accounts used
+our-home,https://dimohod-trade.pro/,2026-12-26T10:14:18.072246+00:00,SSR GET,200,200,No competitor forms or private accounts used
+mk-category,https://www.m-kamin.ru/products/smoke/komplekt.html,2026-12-26T10:12:51.445979+00:00,SSR GET,200,403,Browser 403 not bypassed
+nk-category,https://nkamin.ru/catalog/dymohody,2026-12-26T10:12:52.524829+00:00,SSR GET,200,not_checked,No competitor forms or private accounts used
+pech-roof,https://spb.pech.ru/catalog/dymokhody-komplektami/gotovyy-komplekt-dymokhoda-dymok-0-8mm-d-115mm-cherez-kryshu-verkhniy-vykhod/,2026-12-26T10:14:15.647461+00:00,SSR GET,200,200,No competitor forms or private accounts used
+pd-calc,https://pechdvor.ru/calc/,2026-12-26T10:14:17.360062+00:00,SSR GET,200,200,No competitor forms or private accounts used
+mk-home,https://www.m-kamin.ru/,2026-12-26T10:14:14.683006+00:00,SSR GET,403,not_checked,No competitor forms or private accounts used
+mk-pech,https://www.m-kamin.ru/products/smoke/dlya-pechey.html,2026-12-26T10:14:14.680500+00:00,SSR GET,200,403,Browser 403 not bypassed
+our-banya,https://dimohod-trade.pro/solutions/banya,2026-12-26T10:14:18.656889+00:00,SSR GET,200,200,No competitor forms or private accounts used
+pech-home,https://spb.pech.ru/,2026-12-26T10:14:15.946775+00:00,SSR GET,200,200,No competitor forms or private accounts used
+our-calc,https://dimohod-trade.pro/configurator,2026-12-26T10:14:19.293943+00:00,SSR GET,200,not_checked,No competitor forms or private accounts used
+teplo-category,https://teplo3000.spb.ru/catalog/komplektuyushhie-dlya-kotlov/dymokhody,2026-12-26T10:12:55.035601+00:00,SSR GET,200,not_checked,No competitor forms or private accounts used
+yandex-live,https://yandex.ru/search/,2026-12-26T10:16:08.529866+00:00,"one normal GET, region 2",captcha,not_bypassed,No ranks extracted; other 31 device/query combinations not checked
+keysso-limits-before,https://www.keys.so/ru/monitoring-list/11937,2026-12-26,authenticated UI read only,60 used / 1000; 940 remaining,200,New 32-check project requires specific consent; none created at export
